@@ -36,6 +36,7 @@ swift:
   string interpolation: 1
   integer overflow traps: 1
   "@main": 1
+  ternary operator: 1
   class, reference semantics, ARC basics (no weak yet), final: 2
   inheritance, override, super.init, required init, @available(*, unavailable), fatalError: 2
   computed properties: 2
@@ -44,7 +45,6 @@ swift:
   rounding modes, rounded(.down) vs Int(x): 2
   "@State": 2
   tuples, destructuring: 3
-  ternary operator: 3
   for _ in, closed vs half-open ranges: 3
   Swift Testing (@Test, #expect, arguments), macros as code generation: 3
   multi-line string literals: 3

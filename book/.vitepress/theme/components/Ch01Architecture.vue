@@ -5,7 +5,7 @@ const boxes = [
     x: 10,
     title: 'Пакет KraskaEngine',
     subtitle: 'модуль Raster',
-    items: ['Color', 'Bitmap', 'quantize()', 'rgba8()'],
+    items: ['RGBA', 'Bitmap', 'quantize()', 'rgba8()'],
   },
   {
     x: 250,
