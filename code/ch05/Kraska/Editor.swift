@@ -8,10 +8,20 @@ import RasterPlatform
 /// @Observable: SwiftUI и наш холст сами узнают, когда меняется изображение.
 @Observable
 final class Editor {
-    var bitmap: Bitmap
+    /// Изображение. Любое его изменение увеличивает `revision`.
+    var bitmap: Bitmap {
+        didSet { revision += 1 }
+    }
 
-    /// Файл, из которого изображение открыто или куда сохранено в последний раз.
+    /// Номер версии изображения: по нему холст понимает, что картинку пора пересобрать.
+    private(set) var revision = 0
+
+    /// Файл, в который мы уже сохраняли это изображение. Открытый файл сюда не попадает:
+    /// «Сохранить» не должна молча перезаписать оригинал (наш PNG теряет альфу, 16 бит, P3).
     private(set) var fileURL: URL?
+
+    /// Имя, которое предложить при первом сохранении.
+    private(set) var suggestedName = "Без названия"
 
     /// Последняя точка мазка. nil — кнопка мыши не нажата.
     /// Интерфейсу она не нужна, поэтому за ней не следим.
@@ -46,13 +56,15 @@ final class Editor {
     /// Открывает изображение из файла вместо текущего.
     func open(_ url: URL) throws {
         bitmap = try Bitmap(contentsOf: url)
-        fileURL = url
+        fileURL = nil
+        suggestedName = url.deletingPathExtension().lastPathComponent
     }
 
     /// Сохраняет изображение в PNG.
     func save(to url: URL) throws {
         try bitmap.writePNG(to: url)
         fileURL = url
+        suggestedName = url.deletingPathExtension().lastPathComponent
     }
 }
 //< editor-files

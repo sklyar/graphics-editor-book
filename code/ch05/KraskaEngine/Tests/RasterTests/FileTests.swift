@@ -1,6 +1,8 @@
 //> file-tests
 import Foundation
+import ImageIO
 import Testing
+import UniformTypeIdentifiers
 import Raster
 import RasterPlatform
 
@@ -26,13 +28,31 @@ import RasterPlatform
 }
 
 @Test func lineFanMatchesGolden() throws {
-    // Веер отрезков из центра во все стороны — сразу все октанты Брезенхема.
+    // Веер отрезков из левого верхнего угла к правому и нижнему краю. Картинка нарочно
+    // несимметрична: если чтение или запись перевернут её, эталон этого не простит.
     var bitmap = Bitmap(width: 33, height: 33)
     for t in stride(from: 0, through: 32, by: 4) {
-        for (x, y) in [(t, 0), (t, 32), (0, t), (32, t)] {
-            bitmap.drawLine(x0: 16, y0: 16, x1: x, y1: y, color: .black)
-        }
+        bitmap.drawLine(x0: 0, y0: 0, x1: 32, y1: t, color: .black)
+        bitmap.drawLine(x0: 0, y0: 0, x1: t, y1: 32, color: .black)
     }
     try expectMatchesGolden(bitmap, "line-fan")
+}
+
+@Test func exifOrientationIsApplied() throws {
+    // 4 × 2 пикселя, чёрный пиксель в левом верхнем углу. Пишем JPEG с меткой
+    // «повернуть на 90° по часовой стрелке» (EXIF 6), как это делает камера телефона.
+    var bitmap = Bitmap(width: 4, height: 2)
+    bitmap[0, 0] = .black
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("kraska-exif.jpg")
+    let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, UTType.jpeg.identifier as CFString, 1, nil))
+    let image = try #require(bitmap.makeCGImage())
+    CGImageDestinationAddImage(destination, image, [kCGImagePropertyOrientation: 6] as CFDictionary)
+    #expect(CGImageDestinationFinalize(destination))
+
+    let loaded = try Bitmap(contentsOf: url)
+    // После поворота картинка стоит вертикально, а левый верхний угол переехал в правый верхний.
+    #expect(loaded.width == 2 && loaded.height == 4)
+    #expect(loaded[1, 0].r < 0.2)
+    #expect(loaded[0, 3].r > 0.8)
 }
 //< file-tests

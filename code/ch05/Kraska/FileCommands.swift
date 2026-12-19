@@ -29,9 +29,9 @@ struct FileCommands: Commands {
         perform { try editor.open(url) }
     }
 
-    /// Сохраняет в тот же файл, если это PNG. Иначе спрашивает, куда сохранить.
+    /// Сохраняет в файл, куда мы уже сохраняли. Иначе спрашивает, куда сохранить.
     private func save() {
-        if let url = editor.fileURL, url.pathExtension.lowercased() == "png" {
+        if let url = editor.fileURL {
             perform { try editor.save(to: url) }
         } else {
             saveAs()
@@ -41,7 +41,7 @@ struct FileCommands: Commands {
     private func saveAs() {
         let panel = NSSavePanel()
         panel.allowedContentTypes = [.png]
-        panel.nameFieldStringValue = editor.fileURL?.deletingPathExtension().lastPathComponent ?? "Без названия"
+        panel.nameFieldStringValue = editor.suggestedName
         guard panel.runModal() == .OK, let url = panel.url else { return }
         perform { try editor.save(to: url) }
     }

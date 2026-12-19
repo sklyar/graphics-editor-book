@@ -20,8 +20,15 @@ extension Bitmap {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else {
             throw .cannotRead(url)
         }
+        // Фотографии часто хранят пиксели так, как их записала камера, и отдельно — метку
+        // ориентации EXIF («повернуть на 90°»). Миниатюра с поворотом (WithTransform)
+        // учитывает эту метку, а без ограничения размера получается во всю величину картинки.
+        let options = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+        ] as CFDictionary
         guard
-            let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
+            let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options),
             let bitmap = Bitmap(cgImage: image)
         else {
             throw .cannotDecode(url)

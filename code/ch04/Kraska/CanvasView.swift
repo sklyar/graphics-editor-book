@@ -7,8 +7,11 @@ import Raster
 final class CanvasNSView: NSView {
     let editor: Editor
 
-    /// Как документ расположен в виде.
+    /// Как документ расположен в виде. Хранит точные дробные значения; на экран идёт
+    /// выровненная копия `shownViewport`, иначе мелкие сдвиги терялись бы при округлении.
     private var viewport = Viewport()
+    /// Версия изображения, которую сейчас показывает imageLayer.
+    private var shownRevision = -1
     /// Документ ещё ни разу не вписывали в вид: сделаем это, когда узнаем размер вида.
     private var needsFit = true
 
@@ -16,10 +19,10 @@ final class CanvasNSView: NSView {
     private let imageLayer = CALayer()
     private let gridLayer = CAShapeLayer()
 
-    /// Пределы масштаба: сколько пикселей экрана приходится на один пиксель документа.
+    /// Пределы увеличения: сколько пикселей экрана приходится на один пиксель документа.
     private let minZoom = 1.0 / 8
     private let maxZoom = 64.0
-    /// С какого масштаба показывать сетку пикселей.
+    /// С какого увеличения показывать сетку пикселей.
     private let gridZoom = 8.0
 
     init(editor: Editor) {
@@ -53,26 +56,35 @@ final class CanvasNSView: NSView {
         Double(window?.backingScaleFactor ?? 2)
     }
 
-    /// Масштаб в пикселях экрана на пиксель документа. 1 — это «100%».
+    /// Увеличение: сколько пикселей экрана приходится на пиксель документа. 1 — это «100%».
     private var zoom: Double {
         viewport.scale * backingScale
     }
 
-    /// Вписывает документ в вид целиком.
+    /// То, что видно на экране: смещение выровнено по пикселям экрана, чтобы границы
+    /// пикселей документа попадали на границы пикселей экрана.
+    private var shownViewport: Viewport {
+        var shown = viewport
+        shown.alignOffset(step: 1 / backingScale)
+        return shown
+    }
+
+    /// Вписывает документ в вид целиком, не выходя за пределы увеличения.
     private func fitDocument() {
         viewport = Viewport.fitting(
             documentWidth: editor.bitmap.width, documentHeight: editor.bitmap.height,
             viewWidth: bounds.width, viewHeight: bounds.height
         )
-        viewport.alignOffset(step: 1 / backingScale)
         needsFit = false
+        // Крошечная иконка вписалась бы с увеличением больше maxZoom, огромное фото — меньше minZoom.
+        let center = Point(x: bounds.midX, y: bounds.midY)
+        zoom(by: 1, around: center)
     }
 
-    /// Меняет масштаб в `factor` раз, удерживая на месте точку вида `anchor`.
+    /// Меняет увеличение в `factor` раз, удерживая на месте точку вида `anchor`.
     private func zoom(by factor: Double, around anchor: Point) {
         let newZoom = min(max(zoom * factor, minZoom), maxZoom)
         viewport.zoom(to: newZoom / backingScale, around: anchor)
-        viewport.alignOffset(step: 1 / backingScale)
         needsDisplay = true
     }
 //< canvas-zoom-state
@@ -85,7 +97,12 @@ final class CanvasNSView: NSView {
         // Без этого Core Animation плавно анимировал бы каждое изменение рамки слоя.
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        imageLayer.contents = editor.bitmap.makeCGImage()
+        // Картинку пересобираем, только если изменились пиксели: при прокрутке и
+        // масштабировании меняется лишь рамка слоя.
+        if editor.revision != shownRevision {
+            imageLayer.contents = editor.bitmap.makeCGImage()
+            shownRevision = editor.revision
+        }
         imageLayer.frame = documentRect()
         updateGrid()
         CATransaction.commit()
@@ -93,11 +110,12 @@ final class CanvasNSView: NSView {
 
     /// Прямоугольник документа в координатах вида.
     private func documentRect() -> CGRect {
-        let topLeft = viewport.toView(Point(x: 0, y: 0))
+        let shown = shownViewport
+        let topLeft = shown.toView(Point(x: 0, y: 0))
         return CGRect(
             x: topLeft.x, y: topLeft.y,
-            width: Double(editor.bitmap.width) * viewport.scale,
-            height: Double(editor.bitmap.height) * viewport.scale
+            width: Double(editor.bitmap.width) * shown.scale,
+            height: Double(editor.bitmap.height) * shown.scale
         )
     }
 //< canvas-layer
@@ -111,16 +129,17 @@ final class CanvasNSView: NSView {
             gridLayer.path = nil
             return
         }
-        let topLeft = viewport.toDocument(Point(x: visible.minX, y: visible.minY))
-        let bottomRight = viewport.toDocument(Point(x: visible.maxX, y: visible.maxY))
+        let shown = shownViewport
+        let topLeft = shown.toDocument(Point(x: visible.minX, y: visible.minY))
+        let bottomRight = shown.toDocument(Point(x: visible.maxX, y: visible.maxY))
         let path = CGMutablePath()
         for x in stride(from: topLeft.x.rounded(.up), through: bottomRight.x, by: 1) {
-            let viewX = viewport.toView(Point(x: x, y: 0)).x
+            let viewX = shown.toView(Point(x: x, y: 0)).x
             path.move(to: CGPoint(x: viewX, y: visible.minY))
             path.addLine(to: CGPoint(x: viewX, y: visible.maxY))
         }
         for y in stride(from: topLeft.y.rounded(.up), through: bottomRight.y, by: 1) {
-            let viewY = viewport.toView(Point(x: 0, y: y)).y
+            let viewY = shown.toView(Point(x: 0, y: y)).y
             path.move(to: CGPoint(x: visible.minX, y: viewY))
             path.addLine(to: CGPoint(x: visible.maxX, y: viewY))
         }
@@ -138,7 +157,6 @@ final class CanvasNSView: NSView {
 
     override func viewDidChangeBackingProperties() {
         super.viewDidChangeBackingProperties()
-        viewport.alignOffset(step: 1 / backingScale)
         needsDisplay = true
     }
 //< canvas-resize
@@ -168,7 +186,8 @@ final class CanvasNSView: NSView {
 
     /// Пиксель документа под курсором.
     private func pixel(at event: NSEvent) -> (x: Int, y: Int) {
-        let p = viewport.toDocument(viewPoint(of: event))
+        // Тот же вид, что на экране: пиксель под курсором — это пиксель, который видит человек.
+        let p = shownViewport.toDocument(viewPoint(of: event))
         // Пиксель (x, y) занимает квадрат [x, x+1) × [y, y+1): округляем вниз.
         return (Int(p.x.rounded(.down)), Int(p.y.rounded(.down)))
     }
@@ -185,7 +204,6 @@ final class CanvasNSView: NSView {
             zoom(by: pow(1.01, dy), around: viewPoint(of: event))
         } else {
             viewport.pan(dx: dx, dy: dy)
-            viewport.alignOffset(step: 1 / backingScale)
             needsDisplay = true
         }
     }

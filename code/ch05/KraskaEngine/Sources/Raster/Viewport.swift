@@ -13,7 +13,8 @@ public struct Point: Equatable, Sendable {
 /// v = d · scale + offset (отдельно по x и по y).
 public struct Viewport: Equatable, Sendable {
     /// Сколько точек вида приходится на один пиксель документа.
-    public var scale: Double
+    /// Меняется только через zoom(to:around:), чтобы не обойти проверку scale > 0.
+    public private(set) var scale: Double
     /// Где в виде оказывается левый верхний угол документа.
     public var offset: Point
 

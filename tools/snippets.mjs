@@ -203,8 +203,12 @@ export function buildSnippet(chapter, ref, action = null) {
       if (shownRemovals.at(-1) !== k) shownRemovals.push(k)
     }
   }
+  // Context lines locate the change, so they must be lines the reader already has: only lines that
+  // existed in the previous snapshot, right next to the region.
   if (showDiff && !wholeFile) {
-    for (let i = Math.max(0, start - CONTEXT); i < start; i++) push(cur[i], 'c')
+    let from = start
+    while (from > 0 && start - from < CONTEXT && status[from - 1] === 'same') from--
+    for (let i = from; i < start; i++) push(cur[i], 'c')
   }
   for (let i = start; i < end; i++) {
     if (showDiff) emitRemoved(i)
@@ -218,7 +222,9 @@ export function buildSnippet(chapter, ref, action = null) {
   }
   if (showDiff) emitRemoved(end)
   if (showDiff && !wholeFile) {
-    for (let i = end; i < Math.min(cur.length, end + CONTEXT); i++) push(cur[i], 'c')
+    let to = end
+    while (to < cur.length && to - end < CONTEXT && status[to] === 'same') to++
+    for (let i = end; i < to; i++) push(cur[i], 'c')
   }
 
   if (action) {
