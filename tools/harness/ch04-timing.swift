@@ -1,20 +1,21 @@
 import AppKit
 
-// Measures the cost of one canvas update for the 800×600 document: Bitmap -> bytes -> CGImage.
+// Measures how long it takes to turn the whole document into a CGImage (Bitmap -> bytes ->
+// CGImage) for the 800×600 document and for a 12-megapixel photo size (4032×3024).
 // The harness builds app files in Debug, but rgba8() lives in the optimized engine.
-let editor = Editor(width: 800, height: 600)
 let clock = ContinuousClock()
-var images: [CGImage] = []
-let n = 200
-var best = Duration.seconds(10)
-for _ in 0..<5 {
-    images.removeAll()
-    let elapsed = clock.measure {
-        for i in 0..<n {
-            editor.beginStroke(x: i, y: i % 600)
-            images.append(editor.bitmap.makeCGImage()!)
+for (w, h, n) in [(800, 600, 100), (4032, 3024, 5)] {
+    let editor = Editor(width: w, height: h)
+    var best = Duration.seconds(100)
+    for _ in 0..<5 {
+        var images: [CGImage] = []
+        let elapsed = clock.measure {
+            for i in 0..<n {
+                editor.beginStroke(x: i, y: i)
+                images.append(editor.bitmap.makeCGImage()!)
+            }
         }
+        best = min(best, elapsed / n)
     }
-    best = min(best, elapsed / n)
+    print("\(w)×\(h): per image (best of 5):", best, "revision:", editor.revision)
 }
-print("per update (best of 5):", best)

@@ -26,7 +26,10 @@ graphics:
   file ↔ buffer boundary, normalization by drawing into CGContext: 5
   conversion losses (P3 → sRGB, 16 → 8 bit, alpha flattened over white): 5
   exact byte ↔ Float round trip: 5
-  golden image tests, blind spot of write-read round trips: 5
+  golden image tests, blind spot of write-read round trips, asymmetric goldens: 5
+  keep exact values, show a rounded copy: 4
+  cache a derived result by revision number: 4
+  EXIF orientation: 5
 
 swift:
   struct, stored properties, let/var: 1
@@ -67,7 +70,10 @@ swift:
   failable init (init?), self = in a struct init: 5
   withUnsafeMutableBytes (first unsafe pointer): 5
   "@Observable, @ObservationIgnored": 5
-  "#filePath, #expect(throws:), Issue.record": 5
+  "#filePath, #expect(throws:), Issue.record, try #require": 5
+  property observers didSet/willSet, oldValue cost: 4
+  try?, try!: 5
+  closures with parameters ({ x -> T in }), $0/$1, zip/filter/count: 5
 
 platform:
   Xcode project, local Swift package: 1
