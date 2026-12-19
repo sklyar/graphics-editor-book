@@ -67,8 +67,8 @@ export function parseFile(text, fileLabel = '') {
     }
   })
   for (const o of open) errors.push(`${fileLabel}:${o.line}: region '${o.name}' is not closed`)
-  // Source line number (with markers) of stripped line `i`; past the end — after the last line.
-  const rawLine = (i) => (i < raw1.length ? raw1[i] : raw.length + 1)
+  // Source line number (with markers) of stripped line `i`; past the end — after the last code line.
+  const rawLine = (i) => (i < raw1.length ? raw1[i] : (raw1.at(-1) ?? 0) + 1)
   return { lines, regions, errors, rawLine }
 }
 
@@ -258,4 +258,43 @@ export function changedLines(chapter) {
   }
   const removedFiles = prev ? [...prev.files.keys()].filter((f) => !snap.files.has(f)) : []
   return { result, removedFiles, errors: snap.errors }
+}
+
+// ---------------------------------------------------------------------------------------------
+// `@code` directives in Markdown. The site plugin and check-book both use this function on
+// markdown-it tokens, so they agree on what is a directive.
+
+// Actions a chapter may set by hand after `@code <ref>`.
+export const KNOWN_ACTIONS = new Set([
+  'новый файл',
+  'заменить содержимое',
+  'добавить',
+  'добавить в файл',
+  'изменить',
+  'удалить',
+  'без изменений',
+])
+
+const CODE_RE = /^@code[^\S\n]+(\S+)(?:[^\S\n]+([^\n]+?))?[^\S\n]*$/
+const MENTION_RE = /^\s*@code(\s|$)/
+
+// Returns directives found in paragraphs: { index (of paragraph_open), line (1-based), ref,
+// action, error }. A valid directive is a paragraph that consists of the single `@code` line.
+export function findDirectives(tokens) {
+  const result = []
+  for (let i = 0; i < tokens.length - 2; i++) {
+    if (tokens[i].type !== 'paragraph_open' || tokens[i + 1].type !== 'inline') continue
+    const content = tokens[i + 1].content.trim()
+    if (!content.split('\n').some((l) => MENTION_RE.test(l))) continue
+    const line = (tokens[i].map?.[0] ?? 0) + 1
+    const m = CODE_RE.exec(content)
+    if (!m) {
+      result.push({ index: i, line, error: `'@code' must stand alone, with blank lines before and after: ${content.slice(0, 60)}` })
+    } else if (m[2] && !KNOWN_ACTIONS.has(m[2])) {
+      result.push({ index: i, line, ref: m[1], error: `@code ${m[1]}: unknown action '${m[2]}'` })
+    } else {
+      result.push({ index: i, line, ref: m[1], action: m[2] ?? null })
+    }
+  }
+  return result
 }

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Checks that the book and the code snapshots agree:
 //  - every `@code` reference in a chapter resolves; the line stands alone (blank lines around it),
-//    and a hand-written caption action is one of KNOWN_ACTIONS;
+//    and a hand-written caption action is one of KNOWN_ACTIONS. Directives are found with
+//    markdown-it and the same function as the site plugin (findDirectives).
 //  - every line added in a chapter's snapshot (compared with the previous snapshot) is shown in the
 //    chapter, i.e. lies inside a referenced region or file;
 //  - every removal of non-blank lines is shown in at least one snippet;
@@ -11,12 +12,17 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import { repoRoot, buildSnippet, changedLines, loadSnapshot, SOURCE_EXT } from './snippets.mjs'
+import MarkdownIt from 'markdown-it'
+import container from 'markdown-it-container'
+import { repoRoot, buildSnippet, changedLines, loadSnapshot, findDirectives, SOURCE_EXT } from './snippets.mjs'
 
 const bookDir = path.join(repoRoot, 'book')
-// Actions a chapter may set by hand after `@code <ref>`.
-const KNOWN_ACTIONS = new Set(['новый файл', 'заменить содержимое', 'добавить', 'добавить в файл', 'изменить', 'удалить', 'без изменений'])
 const only = new Set(process.argv.slice(2))
+
+// The same block structure as the site: any `::: name` container, so paragraphs inside containers
+// are split the same way as in VitePress.
+const md = new MarkdownIt({ html: true }).use(container, 'any', { validate: () => true })
+
 let failures = 0
 let warnings = 0
 
@@ -57,35 +63,12 @@ for (const ch of chapters) {
   const snap = loadSnapshot(chapter)
   for (const e of snap.errors) fail(e)
 
-  // Refs used by the chapter (outside fenced code blocks).
+  // Directives, found exactly as the site plugin finds them. Frontmatter is blanked, keeping lines.
+  const body = ch.text.replace(/^---\n[\s\S]*?\n---/, (fm) => fm.replace(/[^\n]/g, ''))
   const refs = []
-  let fence = null // the opening fence marker while inside a fenced block
-  const textLines = ch.text.split('\n')
-  for (const [n, line] of textLines.entries()) {
-    if (fence) {
-      // A closing fence has the same character, at least the same length, and no info string.
-      const close = /^\s*(`{3,}|~{3,})\s*$/.exec(line)?.[1]
-      if (close && close[0] === fence[0] && close.length >= fence.length) fence = null
-      continue
-    }
-    const open = /^\s*(`{3,}|~{3,})/.exec(line)?.[1]
-    if (open) {
-      fence = open
-      continue
-    }
-    // Like Markdown: up to 3 spaces of indentation, more is an indented code block.
-    if (!/^ {0,3}@code(\s|$)/.test(line)) continue
-    const m = /^@code[^\S\n]+(\S+)(?:[^\S\n]+([^\n]+?))?[^\S\n]*$/.exec(line.trim())
-    if (!m) {
-      fail(`malformed @code line: ${line.trim()}`)
-      continue
-    }
-    refs.push(m[1])
-    if (m[2] && !KNOWN_ACTIONS.has(m[2])) fail(`@code ${m[1]}: unknown action '${m[2]}'`)
-    const next = (textLines[n + 1] ?? '').trim()
-    if (next !== '' && !/^:{3,}$/.test(next)) fail(`@code ${m[1]}: the next line must be blank`)
-    const prev = (textLines[n - 1] ?? '').trim()
-    if (prev !== '' && !/^:{3,}/.test(prev) && !/^#/.test(prev)) fail(`@code ${m[1]}: the previous line must be blank`)
+  for (const d of findDirectives(md.parse(body, {}))) {
+    if (d.error) fail(`${ch.file}:${d.line}: ${d.error}`)
+    if (d.ref) refs.push(d.ref)
   }
 
   const covered = new Map() // file -> Set(line)
