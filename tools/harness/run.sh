@@ -21,5 +21,7 @@ let package = Package(name: "Harness", platforms: [.macOS(.v26)],
     dependencies: [.product(name: "Raster", package: "KraskaEngine")] + (FileManager.default.fileExists(atPath: "$root/code/$ch/KraskaEngine/Sources/RasterPlatform") ? [.product(name: "RasterPlatform", package: "KraskaEngine")] : []),
     swiftSettings: [.defaultIsolation(MainActor.self)])])
 PKG
-(cd "$work" && swift build -q 2>&1 | grep -v "^$") || true
+# A failed build must stop the script, not run an old binary.
+rm -f "$work/.build/debug/Harness"
+(cd "$work" && swift build -q)
 "$work/.build/debug/Harness" "$@"

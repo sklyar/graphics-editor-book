@@ -29,11 +29,13 @@ import RasterPlatform
 
 @Test func lineFanMatchesGolden() throws {
     // Веер отрезков из левого верхнего угла к правому и нижнему краю. Картинка нарочно
-    // несимметрична: если чтение или запись перевернут её, эталон этого не простит.
-    var bitmap = Bitmap(width: 33, height: 33)
-    for t in stride(from: 0, through: 32, by: 4) {
+    // несимметрична и не квадратная: переворот или перестановку x и y эталон не простит.
+    var bitmap = Bitmap(width: 33, height: 21)
+    for t in stride(from: 0, through: 20, by: 4) {
         bitmap.drawLine(x0: 0, y0: 0, x1: 32, y1: t, color: .black)
-        bitmap.drawLine(x0: 0, y0: 0, x1: t, y1: 32, color: .black)
+    }
+    for t in stride(from: 0, through: 32, by: 4) {
+        bitmap.drawLine(x0: 0, y0: 0, x1: t, y1: 20, color: .black)
     }
     try expectMatchesGolden(bitmap, "line-fan")
 }

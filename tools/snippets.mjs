@@ -205,9 +205,11 @@ export function buildSnippet(chapter, ref, action = null) {
   }
   // Context lines locate the change, so they must be lines the reader already has: only lines that
   // existed in the previous snapshot, right next to the region.
+  // Stop context at removed lines too: the reader's file still has them between the context lines.
+  const removedAt = (i) => (removedBefore.get(i) ?? []).some((l) => l.trim() !== '')
   if (showDiff && !wholeFile) {
     let from = start
-    while (from > 0 && start - from < CONTEXT && status[from - 1] === 'same') from--
+    while (from > 0 && start - from < CONTEXT && status[from - 1] === 'same' && !removedAt(from)) from--
     for (let i = from; i < start; i++) push(cur[i], 'c')
   }
   for (let i = start; i < end; i++) {
@@ -223,7 +225,7 @@ export function buildSnippet(chapter, ref, action = null) {
   if (showDiff) emitRemoved(end)
   if (showDiff && !wholeFile) {
     let to = end
-    while (to < cur.length && to - end < CONTEXT && status[to] === 'same') to++
+    while (to < cur.length && to - end < CONTEXT && status[to] === 'same' && (to === end || !removedAt(to))) to++
     for (let i = end; i < to; i++) push(cur[i], 'c')
   }
 

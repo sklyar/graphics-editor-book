@@ -70,7 +70,9 @@ function up() {
 function wheel(e: WheelEvent) {
   const p = svgPoint(e)
   pointer.value = p
-  zoomTo(scale.value * Math.pow(1.002, -e.deltaY), p)
+  // deltaMode: 0 — пиксели, 1 — строки (колесо мыши в Firefox), 2 — страницы.
+  const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1)
+  zoomTo(scale.value * Math.pow(1.002, -dy), p)
 }
 const center = { x: viewW / 2, y: viewH / 2 }
 function reset() {
@@ -150,6 +152,7 @@ const f = (v: number, digits = 2) => v.toFixed(digits)
 <style scoped>
 .view {
   cursor: grab;
+  touch-action: none;
 }
 .bg {
   fill: var(--vp-c-default-soft);
