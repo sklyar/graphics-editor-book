@@ -7,11 +7,14 @@ graphics:
   RGB model, channels in 0...1: 1
   row-major storage, index = y*width + x: 1
   quantization to 8 bits: 1
+  rounding errors accumulate in 8-bit storage: 1
+  traversal order and cache lines: 1
+  antialiased line from Core Graphics (shown, explained in ch 7): 1
   byte layout RGBA, bytes per row: 1
   sRGB color space (named only, explained in ch 9): 1
   pixel as square [x, x+1) and as sample at center: 2
   window / view / pixel coordinate systems, flipped y: 2
-  points vs backing pixels (Retina): 2
+  points vs backing pixels (Retina): 1
   event sampling rate and gaps: 2
   line rasterization, 8-connectivity: 3
   DDA: 3
@@ -67,12 +70,13 @@ swift:
   extension: 1
   for-in, ranges, enumerated(): 1
   numeric conversions (Float(x), UInt8(...)): 1
-  optionals, if let, guard let: 1
+  optionals, if let, guard let, if let shorthand: 1
   protocols (View, App, Equatable, Sendable) at usage level, some View: 1
   string interpolation: 1
   integer overflow traps: 1
   "@main": 1
   ternary operator: 1
+  closures without parameters, trailing closure, result builders (mentioned): 1
   class, reference semantics, ARC basics (no weak yet), final: 2
   inheritance, override, super.init, required init, @available(*, unavailable), fatalError: 2
   computed properties: 2
@@ -107,7 +111,7 @@ swift:
   enums with raw values, CaseIterable, Identifiable (var id: Self): 7
   "@Binding vs @Bindable, memberwise initializer of a View": 7
   weak references: 8
-  "@discardableResult, optional map, if let shorthand": 8
+  "@discardableResult, optional map": 8
   closures that mutate captured variables (non-escaping): 8
   caseless enum as a namespace, pow from the C math library: 9
   Binding(get:set:) in practice, didSet with oldValue guard: 9
@@ -116,6 +120,7 @@ platform:
   Xcode project, local Swift package: 1
   SwiftUI App, WindowGroup, View, Image: 1
   CGImage, CGDataProvider, CGColorSpace: 1
+  Data/CFData toll-free bridging: 1
   NSView, layer-backed views, CALayer.contents, magnificationFilter, updateLayer, needsDisplay: 2
   mouse events (mouseDown/Dragged), convert(_:from:), isFlipped: 2
   NSViewRepresentable: 2

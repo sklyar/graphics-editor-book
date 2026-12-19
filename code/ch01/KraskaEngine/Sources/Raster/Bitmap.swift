@@ -15,7 +15,7 @@ public struct Bitmap: Equatable, Sendable {
 //< bitmap-struct
 
 //> bitmap-access
-    /// Лежит ли точка (x, y) внутри изображения.
+    /// Лежит ли пиксель (x, y) внутри изображения.
     public func contains(x: Int, y: Int) -> Bool {
         x >= 0 && x < width && y >= 0 && y < height
     }

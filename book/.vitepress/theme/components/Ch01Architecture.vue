@@ -37,7 +37,7 @@ const boxes = [
       <line x1="452" y1="100" x2="486" y2="100" class="link" marker-end="url(#ch01-arrow)" />
       <text x="469" y="90" text-anchor="middle" class="note">CGImage</text>
     </svg>
-    <figcaption>Рис. 1.3. Что где живёт после первой главы. Движок ничего не знает о macOS; приложение знает о движке.</figcaption>
+    <figcaption>Рис. 1.4. Что где живёт после первой главы. Движок ничего не знает о macOS; приложение знает о движке.</figcaption>
   </figure>
 </template>
 

@@ -22,7 +22,9 @@
    главой, Definition of Done.
 3. [docs/architecture.md](docs/architecture.md) — модель данных и решения. Не меняйте решения
    молча: изменение — запись в документе с причиной.
-4. [docs/concept.md](docs/concept.md) и [docs/style.md](docs/style.md) — перед написанием текста.
+4. [docs/concept.md](docs/concept.md), [docs/style.md](docs/style.md) и
+   [docs/editorial.md](docs/editorial.md) — перед написанием и правкой текста. editorial.md —
+   редакционная политика: как объяснять, признаки слабого текста, порядок редактуры.
 5. [docs/concepts.yaml](docs/concepts.yaml) — что где введено впервые.
 6. [docs/research/](docs/research/) — исходные исследования (графика, macOS, педагогика), там
    много проверенных фактов и замеров.
