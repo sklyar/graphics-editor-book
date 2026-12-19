@@ -1,6 +1,7 @@
 // markdown-it plugin: replaces a paragraph `@code <region-or-file>` with a code block taken from the
 // chapter's code snapshot. The snapshot is set in the page frontmatter: `code: ch03`.
 
+import fs from 'node:fs'
 import { buildSnippet, findDirectives } from '../../tools/snippets.mjs'
 
 function escapeHtml(s) {
@@ -19,7 +20,9 @@ export function snippetsPlugin(md) {
     }
     // Lines in tokens are counted without the frontmatter; report source file lines.
     const src = state.env.relativePath ?? ''
-    const fmLines = state.src.split('\n').length - (state.env.content ?? state.src).split('\n').length
+    // VitePress parses the text without frontmatter; the original file is at env.path.
+    const original = state.env.path && fs.existsSync(state.env.path) ? fs.readFileSync(state.env.path, 'utf8') : state.src
+    const fmLines = original.split('\n').length - state.src.split('\n').length
     const where = (d) => `${src}:${d.line + Math.max(0, fmLines)}`
     // From the end, so that replacing a paragraph does not shift the indexes still to process.
     for (const d of findDirectives(tokens).reverse()) {
