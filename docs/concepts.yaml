@@ -44,6 +44,12 @@ graphics:
   hardness, smoothstep falloff, min(edge, soft): 7
   dab bounding box with margin, subpixel dab centers: 7
   one dab per event: gaps and opacity buildup (fixed in ch 8): 7
+  dab spacing along the path with remainder carry, scallop depth: 8
+  stroke buffer (mask), compositing onto the before-image, accumulation «toward coverage»: 8
+  opacity vs flow (paint per pass, per-dab flow via 16th root): 8
+  eraser as destination-out: 8
+  result independent of how events split the path (test property): 8
+  undo record = touched rectangle of the before-image: 8
 
 swift:
   struct, stored properties, let/var: 1
@@ -96,6 +102,9 @@ swift:
   function types, closures as parameters, non-escaping by default, @escaping, capture: 7
   enums with raw values, CaseIterable, Identifiable (var id: Self): 7
   "@Binding vs @Bindable, memberwise initializer of a View": 7
+  weak references: 8
+  "@discardableResult, optional map, if let shorthand": 8
+  closures that mutate captured variables (non-escaping): 8
 
 platform:
   Xcode project, local Swift package: 1
@@ -122,3 +131,5 @@ platform:
   Picker with ForEach and tag, pickerStyle(.segmented), disabled: 7
   inspector panel, Form/Section, formStyle(.grouped), Button with SF Symbol: 7
   toolbar overflow: items that don't fit go to the » menu: 7
+  UndoManager: registerUndo(withTarget:), setActionName, removeAllActions(withTarget:), groupsByEvent: 8
+  viewDidMoveToWindow; window?.undoManager vs responder chain: 8
