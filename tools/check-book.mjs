@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // Checks that the book and the code snapshots agree:
-//  - every `@code` reference in a chapter resolves;
+//  - every `@code` reference in a chapter resolves; the line stands alone (blank lines around it),
+//    and a hand-written caption action is one of KNOWN_ACTIONS;
 //  - every line added in a chapter's snapshot (compared with the previous snapshot) is shown in the
 //    chapter, i.e. lies inside a referenced region or file;
+//  - every removal of non-blank lines is shown in at least one snippet;
 //  - region markers are well-formed, and every region is used by its chapter.
+// Line numbers in messages are those of the source file, with region markers.
 // Usage: node tools/check-book.mjs [chNN ...]
 
 import fs from 'node:fs'
@@ -59,10 +62,17 @@ for (const ch of chapters) {
   let fence = null // the opening fence marker while inside a fenced block
   const textLines = ch.text.split('\n')
   for (const [n, line] of textLines.entries()) {
-    const f = /^\s*(`{3,}|~{3,})/.exec(line)?.[1]
-    if (f && !fence) fence = f
-    else if (f && fence && f[0] === fence[0] && f.length >= fence.length) fence = null
-    if (fence || f) continue
+    if (fence) {
+      // A closing fence has the same character, at least the same length, and no info string.
+      const close = /^\s*(`{3,}|~{3,})\s*$/.exec(line)?.[1]
+      if (close && close[0] === fence[0] && close.length >= fence.length) fence = null
+      continue
+    }
+    const open = /^\s*(`{3,}|~{3,})/.exec(line)?.[1]
+    if (open) {
+      fence = open
+      continue
+    }
     // Like Markdown: up to 3 spaces of indentation, more is an indented code block.
     if (!/^ {0,3}@code(\s|$)/.test(line)) continue
     const m = /^@code[^\S\n]+(\S+)(?:[^\S\n]+([^\n]+?))?[^\S\n]*$/.exec(line.trim())
@@ -74,6 +84,8 @@ for (const ch of chapters) {
     if (m[2] && !KNOWN_ACTIONS.has(m[2])) fail(`@code ${m[1]}: unknown action '${m[2]}'`)
     const next = (textLines[n + 1] ?? '').trim()
     if (next !== '' && !/^:{3,}$/.test(next)) fail(`@code ${m[1]}: the next line must be blank`)
+    const prev = (textLines[n - 1] ?? '').trim()
+    if (prev !== '' && !/^:{3,}/.test(prev) && !/^#/.test(prev)) fail(`@code ${m[1]}: the previous line must be blank`)
   }
 
   const covered = new Map() // file -> Set(line)
@@ -109,14 +121,14 @@ for (const ch of chapters) {
     if (given.has(file)) continue
     for (const r of removals) {
       if (!shownRemovals.get(file)?.has(r.at)) {
-        fail(`${file}: ${r.lines.length} removed line(s) before line ${r.at + 1} are not shown\n      - ${r.lines[0].trim()}`)
+        fail(`${file}: ${r.lines.length} removed line(s) before line ${parsed.rawLine(r.at)} are not shown\n      - ${r.lines[0].trim()}`)
       }
     }
     const missing = lines.filter((i) => !covered.get(file)?.has(i))
     if (missing.length) {
       const preview = missing
         .slice(0, 5)
-        .map((i) => `      ${i + 1}: ${parsed.lines[i].trim()}`)
+        .map((i) => `      ${parsed.rawLine(i)}: ${parsed.lines[i].trim()}`)
         .join('\n')
       fail(`${file}: ${missing.length} new line(s) are not shown in the chapter\n${preview}`)
     }

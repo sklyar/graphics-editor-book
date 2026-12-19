@@ -15,10 +15,11 @@ export function snippetsPlugin(md) {
     for (let i = 0; i < tokens.length - 2; i++) {
       if (tokens[i].type !== 'paragraph_open' || tokens[i + 1].type !== 'inline') continue
       const content = tokens[i + 1].content.trim()
-      if (!/^@code(\s|$)/.test(content)) continue
+      // Any line of the paragraph may hold a directive; only a lone single line is valid.
+      if (!content.split('\n').some((l) => /^\s*@code(\s|$)/.test(l))) continue
       const m = CODE_RE.exec(content)
       if (!m) {
-        const msg = `${state.env.relativePath ?? ''}: '@code' must stand alone on its line, followed by a blank line`
+        const msg = `${state.env.relativePath ?? ''}: '@code' must stand alone, with blank lines before and after: ${content.slice(0, 60)}`
         if (process.env.KRASKA_STRICT) throw new Error(msg)
         console.error(`[snippets] ${msg}`)
         continue

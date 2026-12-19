@@ -39,6 +39,7 @@ export function parseFile(text, fileLabel = '') {
   const raw = text.replace(/\r\n/g, '\n').split('\n')
   if (raw.length && raw[raw.length - 1] === '') raw.pop()
   const lines = []
+  const raw1 = [] // 1-based line number in the source file for each stripped line
   const regions = new Map()
   const open = []
   const errors = []
@@ -46,6 +47,7 @@ export function parseFile(text, fileLabel = '') {
     const m = MARKER_RE.exec(line)
     if (!m) {
       lines.push(line)
+      raw1.push(i + 1)
       return
     }
     const [, kind, name] = m
@@ -65,7 +67,9 @@ export function parseFile(text, fileLabel = '') {
     }
   })
   for (const o of open) errors.push(`${fileLabel}:${o.line}: region '${o.name}' is not closed`)
-  return { lines, regions, errors }
+  // Source line number (with markers) of stripped line `i`; past the end — after the last line.
+  const rawLine = (i) => (i < raw1.length ? raw1[i] : raw.length + 1)
+  return { lines, regions, errors, rawLine }
 }
 
 export function listSourceFiles(dir) {
@@ -172,7 +176,7 @@ export function buildSnippet(chapter, ref, action = null) {
       start > 0 &&
       cur[start - 1].trim() === '' &&
       (prevLines === null || status[start - 1] === 'added') &&
-      !removedBefore.has(start - 1)
+      !(removedBefore.get(start - 1) ?? []).some((l) => l.trim() !== '')
     ) {
       start--
     }
