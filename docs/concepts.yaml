@@ -16,6 +16,8 @@ graphics:
   line rasterization, 8-connectivity: 3
   DDA: 3
   Bresenham, decision variable: 3
+  octants, major axis, gentle vs steep, tie rule: 3
+  clipping single pixels (plot): 2
 
 swift:
   struct, stored properties, let/var: 1
@@ -30,15 +32,21 @@ swift:
   for-in, ranges, enumerated(): 1
   numeric conversions (Float(x), UInt8(...)): 1
   optionals, if let, guard let: 1
-  protocols (View, App) at usage level, some View: 1
+  protocols (View, App, Equatable, Sendable) at usage level, some View: 1
   string interpolation: 1
-  class, reference semantics, ARC basics: 2
-  inheritance, override, super.init, required init: 2
+  integer overflow traps: 1
+  "@main": 1
+  class, reference semantics, ARC basics (no weak yet), final: 2
+  inheritance, override, super.init, required init, @available(*, unavailable), fatalError: 2
   computed properties: 2
-  tuples: 2
   mutating methods: 2
+  optional chaining: 2
+  rounding modes, rounded(.down) vs Int(x): 2
   "@State": 2
-  Swift Testing (@Test, #expect, arguments): 3
+  tuples, destructuring: 3
+  ternary operator: 3
+  for _ in, closed vs half-open ranges: 3
+  Swift Testing (@Test, #expect, arguments), macros as code generation: 3
   multi-line string literals: 3
   where clause in for-in: 3
 
@@ -46,7 +54,9 @@ platform:
   Xcode project, local Swift package: 1
   SwiftUI App, WindowGroup, View, Image: 1
   CGImage, CGDataProvider, CGColorSpace: 1
-  NSView, layer-backed views, CALayer.contents, updateLayer: 2
-  mouse events (mouseDown/Dragged/Up), convert(_:from:): 2
+  NSView, layer-backed views, CALayer.contents, magnificationFilter, updateLayer, needsDisplay: 2
+  mouse events (mouseDown/Dragged), convert(_:from:), isFlipped: 2
   NSViewRepresentable: 2
+  NSEvent.isMouseCoalescingEnabled (mentioned): 2
+  mouseUp, events go to the view that got mouseDown: 3
   swift test: 3

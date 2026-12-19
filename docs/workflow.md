@@ -62,6 +62,22 @@ Makefile               проверки
   Регистрируются автоматически по имени файла. Алгоритм в компоненте должен повторять Swift-код
   главы, включая правила округления (для `Float` — `Math.fround`).
 
+## Визуальная проверка страниц
+
+`vitepress preview` не учитывает `--outDir`. Чтобы посмотреть свою сборку:
+
+```sh
+KRASKA_STRICT=1 npx vitepress build book --outDir <scratch>/dist
+(cd <scratch>/dist && python3 -m http.server 4201 &)
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
+  --hide-scrollbars --force-device-scale-factor=0.5 --window-size=1300,6000 \
+  --screenshot=<scratch>/page.png http://localhost:4201/03-lines.html
+```
+
+Снимок выше ~16 000 пикселей получается пустым, переход по якорю `#…` тоже не работает: снимайте
+с `--force-device-scale-factor=0.5` или по частям. PNG смотрите через Read. Сервер потом
+остановите.
+
 ## Как пишется глава
 
 1. **Карточка главы** в [roadmap.md](roadmap.md): цель, видимый результат, новые понятия
@@ -97,4 +113,5 @@ make check                  # все проверки
 make check-book             # только согласованность книги и кода
 make test CH=03             # тесты движка главы 3
 make app CH=03              # сборка приложения главы 3
+make check-widgets          # JS-алгоритмы визуализаций совпадают со Swift-кодом
 ```

@@ -176,3 +176,11 @@
     max-width: 760px !important;
   }
 }
+
+/* No programming ligatures: the reader must see `>=` and `!=` as typed. */
+.vp-doc code,
+.vp-doc pre,
+.kwidget code {
+  font-variant-ligatures: none;
+  font-feature-settings: 'liga' 0, 'calt' 0;
+}

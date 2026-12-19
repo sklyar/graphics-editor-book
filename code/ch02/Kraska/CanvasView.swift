@@ -39,7 +39,9 @@ final class CanvasNSView: NSView {
     override func mouseDragged(with event: NSEvent) {
         paint(at: event)
     }
+//< canvas-mouse
 
+//> canvas-paint
     private func paint(at event: NSEvent) {
         // Координаты события — в системе окна. Переводим в систему нашего вида.
         let point = convert(event.locationInWindow, from: nil)
@@ -50,7 +52,7 @@ final class CanvasNSView: NSView {
         needsDisplay = true
     }
 }
-//< canvas-mouse
+//< canvas-paint
 
 //> canvas-representable
 /// Обёртка, которая позволяет вставить наш NSView в интерфейс SwiftUI.

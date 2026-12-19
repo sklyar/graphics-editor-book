@@ -4,12 +4,15 @@
 CHAPTERS := $(sort $(notdir $(wildcard code/ch*)))
 CH ?=
 
-.PHONY: check check-book test app test-all app-all site dev
+.PHONY: check check-book check-widgets test app test-all app-all site dev
 
-check: check-book test-all app-all site
+check: check-book check-widgets test-all app-all site
 
 check-book:
 	node tools/check-book.mjs
+
+check-widgets:
+	tools/harness/ch03-lines-crosscheck/run.sh
 
 test:
 	@test -n "$(CH)" || (echo "usage: make test CH=03" && exit 1)
