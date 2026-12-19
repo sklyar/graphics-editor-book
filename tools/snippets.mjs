@@ -268,6 +268,7 @@ export function changedLines(chapter) {
 export const KNOWN_ACTIONS = new Set([
   'новый файл',
   'заменить содержимое',
+  'перенести файл',
   'добавить',
   'добавить в файл',
   'изменить',

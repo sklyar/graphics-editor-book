@@ -1,0 +1,219 @@
+//> canvas-nsview
+import AppKit
+import SwiftUI
+import Raster
+
+/// Холст: показывает документ в нужном масштабе и принимает события мыши и трекпада.
+final class CanvasNSView: NSView {
+    let editor: Editor
+
+    /// Как документ расположен в виде.
+    private var viewport = Viewport()
+    /// Документ ещё ни разу не вписывали в вид: сделаем это, когда узнаем размер вида.
+    private var needsFit = true
+
+    /// Слой с картинкой документа и слой с сеткой пикселей поверх неё.
+    private let imageLayer = CALayer()
+    private let gridLayer = CAShapeLayer()
+
+    /// Пределы масштаба: сколько пикселей экрана приходится на один пиксель документа.
+    private let minZoom = 1.0 / 8
+    private let maxZoom = 64.0
+    /// С какого масштаба показывать сетку пикселей.
+    private let gridZoom = 8.0
+
+    init(editor: Editor) {
+        self.editor = editor
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer?.backgroundColor = CGColor(gray: 0.32, alpha: 1)
+        imageLayer.magnificationFilter = .nearest
+        imageLayer.minificationFilter = .trilinear
+        gridLayer.fillColor = nil
+        gridLayer.strokeColor = CGColor(gray: 0.5, alpha: 0.5)
+        layer?.addSublayer(imageLayer)
+        layer?.addSublayer(gridLayer)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) не поддерживается")
+    }
+
+    // Ось y направлена вниз, как строки нашего изображения.
+    override var isFlipped: Bool { true }
+
+    // Мы сами задаём содержимое слоёв, а не рисуем через draw(_:).
+    override var wantsUpdateLayer: Bool { true }
+//< canvas-nsview
+
+//> canvas-zoom-state
+    /// Сколько пикселей экрана в одной точке: 2 на Retina, 1 на обычном мониторе.
+    private var backingScale: Double {
+        Double(window?.backingScaleFactor ?? 2)
+    }
+
+    /// Масштаб в пикселях экрана на пиксель документа. 1 — это «100%».
+    private var zoom: Double {
+        viewport.scale * backingScale
+    }
+
+    /// Вписывает документ в вид целиком.
+    private func fitDocument() {
+        viewport = Viewport.fitting(
+            documentWidth: editor.bitmap.width, documentHeight: editor.bitmap.height,
+            viewWidth: bounds.width, viewHeight: bounds.height
+        )
+        viewport.alignOffset(step: 1 / backingScale)
+        needsFit = false
+    }
+
+    /// Меняет масштаб в `factor` раз, удерживая на месте точку вида `anchor`.
+    private func zoom(by factor: Double, around anchor: Point) {
+        let newZoom = min(max(zoom * factor, minZoom), maxZoom)
+        viewport.zoom(to: newZoom / backingScale, around: anchor)
+        viewport.alignOffset(step: 1 / backingScale)
+        needsDisplay = true
+    }
+//< canvas-zoom-state
+
+//> canvas-layer
+    override func updateLayer() {
+        if needsFit && bounds.width > 0 && bounds.height > 0 {
+            fitDocument()
+        }
+        // Без этого Core Animation плавно анимировал бы каждое изменение рамки слоя.
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        imageLayer.contents = editor.bitmap.makeCGImage()
+        imageLayer.frame = documentRect()
+        updateGrid()
+        CATransaction.commit()
+    }
+
+    /// Прямоугольник документа в координатах вида.
+    private func documentRect() -> CGRect {
+        let topLeft = viewport.toView(Point(x: 0, y: 0))
+        return CGRect(
+            x: topLeft.x, y: topLeft.y,
+            width: Double(editor.bitmap.width) * viewport.scale,
+            height: Double(editor.bitmap.height) * viewport.scale
+        )
+    }
+//< canvas-layer
+
+//> canvas-grid
+    /// Линии сетки по границам пикселей документа — только в видимой части.
+    private func updateGrid() {
+        let visible = documentRect().intersection(bounds)
+        // Мелко или документ целиком за краем вида — сетка не нужна.
+        guard zoom >= gridZoom, !visible.isEmpty else {
+            gridLayer.path = nil
+            return
+        }
+        let topLeft = viewport.toDocument(Point(x: visible.minX, y: visible.minY))
+        let bottomRight = viewport.toDocument(Point(x: visible.maxX, y: visible.maxY))
+        let path = CGMutablePath()
+        for x in stride(from: topLeft.x.rounded(.up), through: bottomRight.x, by: 1) {
+            let viewX = viewport.toView(Point(x: x, y: 0)).x
+            path.move(to: CGPoint(x: viewX, y: visible.minY))
+            path.addLine(to: CGPoint(x: viewX, y: visible.maxY))
+        }
+        for y in stride(from: topLeft.y.rounded(.up), through: bottomRight.y, by: 1) {
+            let viewY = viewport.toView(Point(x: 0, y: y)).y
+            path.move(to: CGPoint(x: visible.minX, y: viewY))
+            path.addLine(to: CGPoint(x: visible.maxX, y: viewY))
+        }
+        gridLayer.frame = bounds
+        gridLayer.lineWidth = 1 / backingScale
+        gridLayer.path = path
+    }
+//< canvas-grid
+
+//> canvas-resize
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        needsDisplay = true
+    }
+
+    override func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        viewport.alignOffset(step: 1 / backingScale)
+        needsDisplay = true
+    }
+//< canvas-resize
+
+//> canvas-mouse
+    override func mouseDown(with event: NSEvent) {
+        let (x, y) = pixel(at: event)
+        editor.beginStroke(x: x, y: y)
+        needsDisplay = true
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        let (x, y) = pixel(at: event)
+        editor.continueStroke(x: x, y: y)
+        needsDisplay = true
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        editor.endStroke()
+    }
+
+    /// Точка события в координатах вида.
+    private func viewPoint(of event: NSEvent) -> Point {
+        let point = convert(event.locationInWindow, from: nil)
+        return Point(x: point.x, y: point.y)
+    }
+
+    /// Пиксель документа под курсором.
+    private func pixel(at event: NSEvent) -> (x: Int, y: Int) {
+        let p = viewport.toDocument(viewPoint(of: event))
+        // Пиксель (x, y) занимает квадрат [x, x+1) × [y, y+1): округляем вниз.
+        return (Int(p.x.rounded(.down)), Int(p.y.rounded(.down)))
+    }
+//< canvas-mouse
+
+//> canvas-gestures
+    /// Прокрутка двумя пальцами или колесом двигает документ, а с ⌘ — масштабирует.
+    override func scrollWheel(with event: NSEvent) {
+        // Трекпад сообщает сдвиг в точках, колесо мыши — в «строках».
+        let lineHeight = event.hasPreciseScrollingDeltas ? 1.0 : 10.0
+        let dx = event.scrollingDeltaX * lineHeight
+        let dy = event.scrollingDeltaY * lineHeight
+        if event.modifierFlags.contains(.command) {
+            zoom(by: pow(1.01, dy), around: viewPoint(of: event))
+        } else {
+            viewport.pan(dx: dx, dy: dy)
+            viewport.alignOffset(step: 1 / backingScale)
+            needsDisplay = true
+        }
+    }
+
+    /// Щипок на трекпаде.
+    override func magnify(with event: NSEvent) {
+        zoom(by: 1 + event.magnification, around: viewPoint(of: event))
+    }
+
+    /// Двойное касание двумя пальцами: «вписать в окно» ↔ «100%».
+    override func smartMagnify(with event: NSEvent) {
+        if abs(zoom - 1) < 0.001 {
+            fitDocument()
+            needsDisplay = true
+        } else {
+            zoom(by: 1 / zoom, around: viewPoint(of: event))
+        }
+    }
+}
+//< canvas-gestures
+
+/// Обёртка, которая позволяет вставить наш NSView в интерфейс SwiftUI.
+struct CanvasView: NSViewRepresentable {
+    let editor: Editor
+
+    func makeNSView(context: Context) -> CanvasNSView {
+        CanvasNSView(editor: editor)
+    }
+
+    func updateNSView(_ nsView: CanvasNSView, context: Context) {}
+}

@@ -1,0 +1,68 @@
+//> image-file-error
+import Foundation
+import ImageIO
+import UniformTypeIdentifiers
+import Raster
+
+/// Что может пойти не так при чтении и записи файлов изображений.
+public enum ImageFileError: Error, Equatable {
+    case cannotRead(URL)
+    case cannotDecode(URL)
+    case cannotEncode
+    case cannotWrite(URL)
+}
+//< image-file-error
+
+//> image-file-read
+extension Bitmap {
+    /// Читает изображение из файла: PNG, JPEG и всё, что понимает ImageIO.
+    public init(contentsOf url: URL) throws(ImageFileError) {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else {
+            throw .cannotRead(url)
+        }
+        guard
+            let image = CGImageSourceCreateImageAtIndex(source, 0, nil),
+            let bitmap = Bitmap(cgImage: image)
+        else {
+            throw .cannotDecode(url)
+        }
+        self = bitmap
+    }
+//< image-file-read
+
+//> image-file-write
+    /// Записывает изображение в файл PNG.
+    public func writePNG(to url: URL) throws(ImageFileError) {
+        guard let image = makeCGImage() else {
+            throw .cannotEncode
+        }
+        guard let destination = CGImageDestinationCreateWithURL(
+            url as CFURL, UTType.png.identifier as CFString, 1, nil
+        ) else {
+            throw .cannotWrite(url)
+        }
+        CGImageDestinationAddImage(destination, image, nil)
+        guard CGImageDestinationFinalize(destination) else {
+            throw .cannotWrite(url)
+        }
+    }
+}
+//< image-file-write
+
+//> image-file-messages
+extension ImageFileError: LocalizedError {
+    /// Текст, который увидит человек в окне с ошибкой.
+    public var errorDescription: String? {
+        switch self {
+        case .cannotRead(let url):
+            "Не удалось открыть файл «\(url.lastPathComponent)»."
+        case .cannotDecode(let url):
+            "Файл «\(url.lastPathComponent)» не похож на изображение."
+        case .cannotEncode:
+            "Не удалось подготовить изображение к записи."
+        case .cannotWrite(let url):
+            "Не удалось записать файл «\(url.lastPathComponent)»."
+        }
+    }
+}
+//< image-file-messages

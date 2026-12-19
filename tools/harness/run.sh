@@ -14,10 +14,11 @@ cp "$script" "$work/Sources/Harness/main.swift"
 cat > "$work/Package.swift" <<PKG
 // swift-tools-version: 6.2
 import PackageDescription
+import Foundation
 let package = Package(name: "Harness", platforms: [.macOS(.v26)],
   dependencies: [.package(path: "$root/code/$ch/KraskaEngine")],
   targets: [.executableTarget(name: "Harness",
-    dependencies: [.product(name: "Raster", package: "KraskaEngine")],
+    dependencies: [.product(name: "Raster", package: "KraskaEngine")] + (FileManager.default.fileExists(atPath: "$root/code/$ch/KraskaEngine/Sources/RasterPlatform") ? [.product(name: "RasterPlatform", package: "KraskaEngine")] : []),
     swiftSettings: [.defaultIsolation(MainActor.self)])])
 PKG
 (cd "$work" && swift build -q 2>&1 | grep -v "^$") || true
