@@ -58,7 +58,7 @@ for (const ch of chapters) {
   for (const line of ch.text.split('\n')) {
     if (/^\s*(```|~~~)/.test(line)) inFence = !inFence
     if (inFence) continue
-    const m = /^@code\s+(\S+)\s*$/.exec(line.trim())
+    const m = /^@code\s+(\S+)(?:\s+(.+?))?\s*$/.exec(line.trim())
     if (m) refs.push(m[1])
   }
 

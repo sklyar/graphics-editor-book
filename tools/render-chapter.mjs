@@ -11,9 +11,9 @@ const text = fs.readFileSync(file, 'utf8')
 const chapter = /^code:\s*(\S+)/m.exec(text)?.[1]
 const marks = { a: '+ ', r: '- ', c: '~ ', '.': '  ' }
 const out = text.split('\n').map((line) => {
-  const m = /^@code\s+(\S+)\s*$/.exec(line.trim())
+  const m = /^@code\s+(\S+)(?:\s+(.+?))?\s*$/.exec(line.trim())
   if (!m) return line
-  const s = buildSnippet(chapter, m[1])
+  const s = buildSnippet(chapter, m[1], m[2] ?? null)
   const lines = s.code.split('\n').map((l, i) => marks[s.kinds[i]] + l)
   return `[${s.file} — ${s.action}]\n\`\`\`${s.lang}\n${lines.join('\n')}\n\`\`\``
 })

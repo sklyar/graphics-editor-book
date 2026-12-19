@@ -3,7 +3,7 @@
 
 import { buildSnippet } from '../../tools/snippets.mjs'
 
-const CODE_RE = /^@code\s+(\S+)\s*$/
+const CODE_RE = /^@code\s+(\S+)(?:\s+(.+?))?\s*$/
 
 function escapeHtml(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -20,7 +20,7 @@ export function snippetsPlugin(md) {
       let replacement
       try {
         if (!chapter) throw new Error('page has no `code:` frontmatter')
-        const s = buildSnippet(chapter, m[1])
+        const s = buildSnippet(chapter, m[1], m[2] ?? null)
         const caption = new state.Token('html_block', '', 0)
         caption.content =
           `<div class="snippet-caption"><span class="snippet-file">${escapeHtml(s.file)}</span>` +

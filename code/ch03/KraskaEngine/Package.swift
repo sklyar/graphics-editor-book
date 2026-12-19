@@ -11,7 +11,7 @@ let package = Package(
         .target(
             name: "Raster",
             // Движок всегда собирается с оптимизацией, даже в Debug:
-            // без неё циклы по пикселям медленнее в десятки раз.
+            // без неё циклы по пикселям медленнее в десятки, а то и в сотни раз.
             swiftSettings: [.unsafeFlags(["-O"], .when(configuration: .debug))]
         ),
         .testTarget(

@@ -25,7 +25,7 @@ func makeGradient() -> Bitmap {
         for x in 0..<bitmap.width {
             let r = Float(x) / Float(bitmap.width - 1)
             let g = Float(y) / Float(bitmap.height - 1)
-            bitmap[x, y] = Color(r: r, g: g, b: 0.25)
+            bitmap[x, y] = RGBA(r: r, g: g, b: 0.25)
         }
     }
     return bitmap

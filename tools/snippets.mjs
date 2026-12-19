@@ -135,7 +135,8 @@ export function lineStatus(prevLines, curLines) {
 const CONTEXT = 2
 
 // Builds the snippet: code lines, the kind of each line, and a caption.
-export function buildSnippet(chapter, ref) {
+// `action` overrides the computed caption action, e.g. «заменить содержимое».
+export function buildSnippet(chapter, ref, action = null) {
   const snap = loadSnapshot(chapter)
   let file
   let start
@@ -164,6 +165,14 @@ export function buildSnippet(chapter, ref) {
   const prevLines = prevParsed ? prevParsed.lines : null
   const { status, removedBefore } = lineStatus(prevLines, cur)
 
+  // A region that is added in the middle of a file includes the new blank lines before it, so the
+  // reader sees that the new code is separated by an empty line.
+  if (!wholeFile) {
+    while (start > 0 && cur[start - 1].trim() === '' && (prevLines === null || status[start - 1] === 'added')) {
+      start--
+    }
+  }
+
   // Each output line gets a kind: 'a' added, 'r' removed, 'c' context, '.' unchanged.
   const out = []
   const kinds = []
@@ -176,9 +185,11 @@ export function buildSnippet(chapter, ref) {
   let same = 0
   const showDiff = prevLines !== null
   const emitRemoved = (k) => {
+    // Removed blank lines are not shown: there is nothing to look for in the file.
     for (const l of removedBefore.get(k) ?? []) {
+      if (l.trim() === '') continue
       push(l, 'r')
-      if (l.trim() !== '') removed++
+      removed++
     }
   }
   if (showDiff && !wholeFile) {
@@ -199,8 +210,9 @@ export function buildSnippet(chapter, ref) {
     for (let i = end; i < Math.min(cur.length, end + CONTEXT); i++) push(cur[i], 'c')
   }
 
-  let action
-  if (!prevLines) action = start === 0 ? 'новый файл' : 'добавить в файл'
+  if (action) {
+    // keep the override
+  } else if (!prevLines) action = start === 0 ? 'новый файл' : 'добавить в файл'
   else if (added === 0 && removed === 0) action = 'без изменений'
   else if (removed === 0 && same === 0) action = 'добавить'
   else if (added === 0) action = 'удалить'

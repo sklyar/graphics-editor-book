@@ -1,7 +1,8 @@
 //> quantize
 /// Переводит значение канала из диапазона 0...1 в целое 0...255.
 func quantize(_ value: Float) -> UInt8 {
-    let clamped = min(max(value, 0), 1)
+    // Сравнение `value > 0` ложно и для NaN, поэтому NaN тоже станет нулём.
+    let clamped = value > 0 ? min(value, 1) : 0
     return UInt8((clamped * 255).rounded())
 }
 //< quantize
