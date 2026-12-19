@@ -1,0 +1,10 @@
+node_modules/
+book/.vitepress/cache/
+book/.vitepress/dist/
+.build/
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.swiftpm/
+.DS_Store

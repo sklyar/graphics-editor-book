@@ -1,0 +1,35 @@
+//> bitmap-struct
+/// Растровое изображение: прямоугольная сетка пикселей.
+/// Пиксели хранятся построчно: сначала вся строка y = 0, потом y = 1 и так далее.
+public struct Bitmap: Sendable {
+    public let width: Int
+    public let height: Int
+    public private(set) var pixels: [Color]
+
+    public init(width: Int, height: Int, fill: Color = .white) {
+        precondition(width > 0 && height > 0, "размер должен быть положительным")
+        self.width = width
+        self.height = height
+        self.pixels = Array(repeating: fill, count: width * height)
+    }
+//< bitmap-struct
+
+//> bitmap-access
+    /// Лежит ли точка (x, y) внутри изображения.
+    public func contains(x: Int, y: Int) -> Bool {
+        x >= 0 && x < width && y >= 0 && y < height
+    }
+
+    /// Доступ к пикселю по координатам: `bitmap[x, y]`.
+    public subscript(x: Int, y: Int) -> Color {
+        get {
+            precondition(contains(x: x, y: y), "пиксель (\(x), \(y)) вне изображения")
+            return pixels[y * width + x]
+        }
+        set {
+            precondition(contains(x: x, y: y), "пиксель (\(x), \(y)) вне изображения")
+            pixels[y * width + x] = newValue
+        }
+    }
+}
+//< bitmap-access

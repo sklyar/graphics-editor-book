@@ -1,0 +1,22 @@
+// swift-tools-version: 6.2
+import PackageDescription
+
+let package = Package(
+    name: "KraskaEngine",
+    platforms: [.macOS(.v26)],
+    products: [
+        .library(name: "Raster", targets: ["Raster"]),
+    ],
+    targets: [
+        .target(
+            name: "Raster",
+            // Движок всегда собирается с оптимизацией, даже в Debug:
+            // без неё циклы по пикселям медленнее в десятки раз.
+            swiftSettings: [.unsafeFlags(["-O"], .when(configuration: .debug))]
+        ),
+        .testTarget(
+            name: "RasterTests",
+            dependencies: ["Raster"]
+        ),
+    ]
+)

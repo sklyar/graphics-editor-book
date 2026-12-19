@@ -1,0 +1,168 @@
+/* Typography: serif text for long reading, monospace for code. */
+:root {
+  --vp-font-family-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --kraska-text-font: 'Literata', Georgia, serif;
+  --vp-layout-max-width: 1440px;
+}
+
+.vp-doc {
+  font-family: var(--kraska-text-font);
+  font-size: 17px;
+  line-height: 1.7;
+  hyphens: auto;
+}
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.vp-doc h4 {
+  font-family: var(--vp-font-family-base);
+  hyphens: manual;
+}
+.vp-doc p,
+.vp-doc li {
+  text-align: left;
+}
+.vp-doc table {
+  font-size: 15px;
+}
+.vp-doc :not(pre) > code {
+  font-size: 0.85em;
+}
+.vp-doc .lead {
+  font-size: 1.15em;
+  color: var(--vp-c-text-2);
+}
+
+/* Snippet caption: file name and what to do with the code. */
+.snippet-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  margin: 1.4em 0 -0.6em;
+  padding: 0.35em 0.9em;
+  font-family: var(--vp-font-family-mono);
+  font-size: 12.5px;
+  border-radius: 8px 8px 0 0;
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-2);
+}
+.snippet-caption + div[class*='language-'] {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.snippet-file {
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  word-break: break-all;
+}
+.snippet-action {
+  white-space: nowrap;
+  font-style: italic;
+}
+.snippet-error {
+  padding: 0.8em 1em;
+  border: 2px solid var(--vp-c-danger-1);
+  color: var(--vp-c-danger-1);
+  font-family: var(--vp-font-family-mono);
+}
+/* Context lines around a snippet: shown to locate the change, not to be typed. */
+.vp-doc div[class*='language-'] .line.ctx {
+  opacity: 0.45;
+}
+
+/* Boxes: Swift for gophers, math, platform, margin notes, exercises. */
+.kbox {
+  margin: 1.4em 0;
+  padding: 0.6em 1.1em 0.8em;
+  border-left: 4px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+  font-size: 0.94em;
+}
+.kbox-title {
+  margin: 0.2em 0 0.4em !important;
+  font-family: var(--vp-font-family-base);
+  font-weight: 600;
+  font-size: 0.9em;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.kbox-swift-go {
+  border-color: #00add8;
+}
+.kbox-swift-go .kbox-title {
+  color: #0089ad;
+}
+.kbox-math {
+  border-color: #8e6cd8;
+}
+.kbox-math .kbox-title {
+  color: #7655c4;
+}
+.kbox-platform {
+  border-color: #8a8f98;
+}
+.kbox-aside {
+  border-color: #d9a441;
+  background: transparent;
+  font-size: 0.9em;
+}
+.kbox-aside .kbox-title {
+  color: #b5861f;
+}
+.kbox-exercises {
+  border-color: var(--vp-c-brand-1);
+}
+
+/* Figures. */
+.vp-doc figure {
+  margin: 1.6em 0;
+  text-align: center;
+}
+.vp-doc figure img,
+.vp-doc figure svg {
+  margin: 0 auto;
+  max-width: 100%;
+}
+.vp-doc figcaption {
+  margin-top: 0.5em;
+  font-size: 0.88em;
+  color: var(--vp-c-text-2);
+}
+.vp-doc img.pixelated {
+  image-rendering: pixelated;
+}
+
+/* Interactive widgets. */
+.kwidget {
+  margin: 1.6em 0;
+  padding: 1em;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  font-family: var(--vp-font-family-base);
+  font-size: 14px;
+}
+.kwidget-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em 1.2em;
+  align-items: center;
+  margin-top: 0.8em;
+  color: var(--vp-c-text-2);
+}
+.kwidget button {
+  padding: 0.2em 0.8em;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+}
+.kwidget button:hover {
+  border-color: var(--vp-c-brand-1);
+}
+.kwidget svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  touch-action: none;
+  user-select: none;
+}

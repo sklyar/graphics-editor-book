@@ -1,0 +1,228 @@
+// Shared logic for code snippets in the book.
+//
+// Each chapter has a full code snapshot in code/chNN/. Source files mark regions:
+//
+//   //> region-name
+//   ...code...
+//   //< region-name
+//
+// A chapter page refers to a region with a line `@code region-name` or to a whole file with
+// `@code path/to/File.swift`. The snippet is compared with the previous snapshot, so the book can
+// show which lines are new (++) and which were removed (--).
+
+import fs from 'node:fs'
+import path from 'node:path'
+import { diffArrays } from 'diff'
+
+export const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+export const codeRoot = path.join(repoRoot, 'code')
+
+const MARKER_RE = /^\s*\/\/([<>])\s*([A-Za-z0-9_.-]+)\s*$/
+// Files that take part in snippets and coverage checks.
+export const SOURCE_EXT = new Set(['.swift', '.metal'])
+
+export function chapterDir(chapter) {
+  return path.join(codeRoot, chapter)
+}
+
+export function previousChapter(chapter) {
+  const n = Number(chapter.replace(/^ch/, ''))
+  for (let i = n - 1; i >= 0; i--) {
+    const name = `ch${String(i).padStart(2, '0')}`
+    if (fs.existsSync(chapterDir(name))) return name
+  }
+  return null
+}
+
+// Parses a file: returns stripped lines (markers removed) and regions in stripped coordinates.
+export function parseFile(text, fileLabel = '') {
+  const raw = text.replace(/\r\n/g, '\n').split('\n')
+  if (raw.length && raw[raw.length - 1] === '') raw.pop()
+  const lines = []
+  const regions = new Map()
+  const open = []
+  const errors = []
+  raw.forEach((line, i) => {
+    const m = MARKER_RE.exec(line)
+    if (!m) {
+      lines.push(line)
+      return
+    }
+    const [, kind, name] = m
+    if (kind === '>') {
+      if (regions.has(name) || open.some((o) => o.name === name)) {
+        errors.push(`${fileLabel}:${i + 1}: duplicate region '${name}'`)
+      }
+      open.push({ name, start: lines.length, line: i + 1 })
+    } else {
+      const idx = open.map((o) => o.name).lastIndexOf(name)
+      if (idx < 0) {
+        errors.push(`${fileLabel}:${i + 1}: closing marker for unknown region '${name}'`)
+        return
+      }
+      const [o] = open.splice(idx, 1)
+      regions.set(name, { name, start: o.start, end: lines.length })
+    }
+  })
+  for (const o of open) errors.push(`${fileLabel}:${o.line}: region '${o.name}' is not closed`)
+  return { lines, regions, errors }
+}
+
+export function listSourceFiles(dir) {
+  const out = []
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      if (e.name.startsWith('.') || e.name === 'build' || e.name === 'DerivedData') continue
+      const p = path.join(d, e.name)
+      if (e.isDirectory()) walk(p)
+      else if (SOURCE_EXT.has(path.extname(e.name))) out.push(path.relative(dir, p))
+    }
+  }
+  if (fs.existsSync(dir)) walk(dir)
+  return out.sort()
+}
+
+const snapshotCache = new Map()
+
+// Loads all source files of a snapshot. Not cached in dev mode, so edits show up.
+export function loadSnapshot(chapter, { cache = false } = {}) {
+  if (cache && snapshotCache.has(chapter)) return snapshotCache.get(chapter)
+  const dir = chapterDir(chapter)
+  const files = new Map()
+  const errors = []
+  for (const rel of listSourceFiles(dir)) {
+    const parsed = parseFile(fs.readFileSync(path.join(dir, rel), 'utf8'), `code/${chapter}/${rel}`)
+    files.set(rel, parsed)
+    errors.push(...parsed.errors)
+  }
+  const snap = { chapter, files, errors }
+  if (cache) snapshotCache.set(chapter, snap)
+  return snap
+}
+
+// Finds a region by name in a snapshot. Region names must be unique per snapshot.
+export function findRegion(snap, name) {
+  const hits = []
+  for (const [file, parsed] of snap.files) {
+    if (parsed.regions.has(name)) hits.push({ file, region: parsed.regions.get(name) })
+  }
+  return hits
+}
+
+// For each line of `cur`, returns 'same' or 'added'; and removed lines grouped by the index of the
+// current line before which they were removed.
+export function lineStatus(prevLines, curLines) {
+  const status = new Array(curLines.length).fill('added')
+  const removedBefore = new Map()
+  if (!prevLines) return { status, removedBefore }
+  const parts = diffArrays(prevLines, curLines)
+  let ci = 0
+  for (const part of parts) {
+    if (part.added) {
+      ci += part.value.length
+    } else if (part.removed) {
+      const list = removedBefore.get(ci) ?? []
+      list.push(...part.value)
+      removedBefore.set(ci, list)
+    } else {
+      for (let k = 0; k < part.value.length; k++) status[ci + k] = 'same'
+      ci += part.value.length
+    }
+  }
+  return { status, removedBefore }
+}
+
+const CONTEXT = 2
+
+// Builds the snippet: code with Shiki notations and a caption.
+export function buildSnippet(chapter, ref) {
+  const snap = loadSnapshot(chapter)
+  let file
+  let start
+  let end
+  let wholeFile = false
+  if (ref.includes('/') || SOURCE_EXT.has(path.extname(ref))) {
+    file = ref
+    const parsed = snap.files.get(file)
+    if (!parsed) throw new Error(`@code ${ref}: file not found in code/${chapter}`)
+    start = 0
+    end = parsed.lines.length
+    wholeFile = true
+  } else {
+    const hits = findRegion(snap, ref)
+    if (hits.length === 0) throw new Error(`@code ${ref}: region not found in code/${chapter}`)
+    if (hits.length > 1) {
+      throw new Error(`@code ${ref}: region is defined in several files: ${hits.map((h) => h.file).join(', ')}`)
+    }
+    file = hits[0].file
+    start = hits[0].region.start
+    end = hits[0].region.end
+  }
+  const cur = snap.files.get(file).lines
+  const prevChapter = previousChapter(chapter)
+  const prevParsed = prevChapter ? loadSnapshot(prevChapter).files.get(file) : null
+  const prevLines = prevParsed ? prevParsed.lines : null
+  const { status, removedBefore } = lineStatus(prevLines, cur)
+
+  const out = []
+  let added = 0
+  let removed = 0
+  let same = 0
+  const showDiff = prevLines !== null
+  const emitRemoved = (k) => {
+    for (const l of removedBefore.get(k) ?? []) {
+      out.push(`${l} // [!code --]`)
+      removed++
+    }
+  }
+  if (showDiff && !wholeFile) {
+    for (let i = Math.max(0, start - CONTEXT); i < start; i++) out.push(`${cur[i]} // [!code ctx]`)
+  }
+  for (let i = start; i < end; i++) {
+    if (showDiff) emitRemoved(i)
+    if (showDiff && status[i] === 'added' && cur[i].trim() !== '') {
+      out.push(`${cur[i]} // [!code ++]`)
+      added++
+    } else {
+      out.push(cur[i])
+      if (cur[i].trim() !== '') same++
+    }
+  }
+  if (showDiff) emitRemoved(end)
+  if (showDiff && !wholeFile) {
+    for (let i = end; i < Math.min(cur.length, end + CONTEXT); i++) out.push(`${cur[i]} // [!code ctx]`)
+  }
+
+  let action
+  if (!prevLines) action = start === 0 ? 'новый файл' : 'добавить в файл'
+  else if (added === 0 && removed === 0) action = 'без изменений'
+  else if (removed === 0 && same === 0) action = 'добавить'
+  else if (added === 0) action = 'удалить'
+  else action = 'изменить'
+
+  return { file, action, code: out.join('\n'), lang: langFor(file) }
+}
+
+function langFor(file) {
+  if (file.endsWith('.metal')) return 'cpp'
+  return 'swift'
+}
+
+// Lines added in `chapter` compared to its previous snapshot, per file. Used by the coverage check.
+export function changedLines(chapter) {
+  const snap = loadSnapshot(chapter)
+  const prevChapter = previousChapter(chapter)
+  const prev = prevChapter ? loadSnapshot(prevChapter) : null
+  const result = []
+  for (const [file, parsed] of snap.files) {
+    const prevLines = prev?.files.get(file)?.lines ?? null
+    const { status } = lineStatus(prevLines, parsed.lines)
+    const lines = []
+    status.forEach((s, i) => {
+      if (s === 'added' && parsed.lines[i].trim() !== '') lines.push(i)
+    })
+    if (lines.length) result.push({ file, lines, parsed })
+  }
+  const removedFiles = prev ? [...prev.files.keys()].filter((f) => !snap.files.has(f)) : []
+  return { result, removedFiles, errors: snap.errors }
+}

@@ -1,0 +1,52 @@
+# Where each concept is introduced for the first time.
+# A chapter may use only concepts introduced in this or earlier chapters.
+# Format: concept: chapter number. Keep sections sorted by chapter.
+
+graphics:
+  raster image, pixel, grid: 1
+  RGB model, channels in 0...1: 1
+  row-major storage, index = y*width + x: 1
+  quantization to 8 bits: 1
+  byte layout RGBA, bytes per row: 1
+  sRGB color space (named only, explained in ch 9): 1
+  pixel as square [x, x+1) and as sample at center: 2
+  window / view / pixel coordinate systems, flipped y: 2
+  points vs backing pixels (Retina): 2
+  event sampling rate and gaps: 2
+  line rasterization, 8-connectivity: 3
+  DDA: 3
+  Bresenham, decision variable: 3
+
+swift:
+  struct, stored properties, let/var: 1
+  init, labeled arguments, default values: 1
+  static properties: 1
+  access control (public, private(set), internal): 1
+  modules and packages (Package.swift): 1
+  arrays, Array(repeating:count:), value semantics: 1
+  subscript: 1
+  precondition: 1
+  extension: 1
+  for-in, ranges, enumerated(): 1
+  numeric conversions (Float(x), UInt8(...)): 1
+  optionals, if let, guard let: 1
+  protocols (View, App) at usage level, some View: 1
+  string interpolation: 1
+  class, reference semantics, ARC basics: 2
+  inheritance, override, super.init, required init: 2
+  computed properties: 2
+  tuples: 2
+  mutating methods: 2
+  "@State": 2
+  Swift Testing (@Test, #expect, arguments): 3
+  multi-line string literals: 3
+  where clause in for-in: 3
+
+platform:
+  Xcode project, local Swift package: 1
+  SwiftUI App, WindowGroup, View, Image: 1
+  CGImage, CGDataProvider, CGColorSpace: 1
+  NSView, layer-backed views, CALayer.contents, updateLayer: 2
+  mouse events (mouseDown/Dragged/Up), convert(_:from:): 2
+  NSViewRepresentable: 2
+  swift test: 3
