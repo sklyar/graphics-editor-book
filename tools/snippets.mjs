@@ -168,7 +168,12 @@ export function buildSnippet(chapter, ref, action = null) {
   // A region that is added in the middle of a file includes the new blank lines before it, so the
   // reader sees that the new code is separated by an empty line.
   if (!wholeFile) {
-    while (start > 0 && cur[start - 1].trim() === '' && (prevLines === null || status[start - 1] === 'added')) {
+    while (
+      start > 0 &&
+      cur[start - 1].trim() === '' &&
+      (prevLines === null || status[start - 1] === 'added') &&
+      !removedBefore.has(start - 1)
+    ) {
       start--
     }
   }
@@ -184,12 +189,14 @@ export function buildSnippet(chapter, ref, action = null) {
   let removed = 0
   let same = 0
   const showDiff = prevLines !== null
+  const shownRemovals = []
   const emitRemoved = (k) => {
     // Removed blank lines are not shown: there is nothing to look for in the file.
     for (const l of removedBefore.get(k) ?? []) {
       if (l.trim() === '') continue
       push(l, 'r')
       removed++
+      if (shownRemovals.at(-1) !== k) shownRemovals.push(k)
     }
   }
   if (showDiff && !wholeFile) {
@@ -218,7 +225,7 @@ export function buildSnippet(chapter, ref, action = null) {
   else if (added === 0) action = 'удалить'
   else action = 'изменить'
 
-  return { file, action, code: out.join('\n'), kinds: kinds.join(''), lang: langFor(file) }
+  return { file, action, code: out.join('\n'), kinds: kinds.join(''), lang: langFor(file), shownRemovals }
 }
 
 function langFor(file) {
@@ -234,12 +241,16 @@ export function changedLines(chapter) {
   const result = []
   for (const [file, parsed] of snap.files) {
     const prevLines = prev?.files.get(file)?.lines ?? null
-    const { status } = lineStatus(prevLines, parsed.lines)
+    const { status, removedBefore } = lineStatus(prevLines, parsed.lines)
     const lines = []
     status.forEach((s, i) => {
       if (s === 'added' && parsed.lines[i].trim() !== '') lines.push(i)
     })
-    if (lines.length) result.push({ file, lines, parsed })
+    // Places (current line index) before which non-blank lines were removed.
+    const removals = [...removedBefore.entries()]
+      .filter(([, ls]) => ls.some((l) => l.trim() !== ''))
+      .map(([k, ls]) => ({ at: k, lines: ls.filter((l) => l.trim() !== '') }))
+    if (lines.length || removals.length) result.push({ file, lines, removals, parsed })
   }
   const removedFiles = prev ? [...prev.files.keys()].filter((f) => !snap.files.has(f)) : []
   return { result, removedFiles, errors: snap.errors }

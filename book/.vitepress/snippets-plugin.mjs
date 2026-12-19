@@ -3,7 +3,7 @@
 
 import { buildSnippet } from '../../tools/snippets.mjs'
 
-const CODE_RE = /^@code\s+(\S+)(?:\s+(.+?))?\s*$/
+const CODE_RE = /^@code[^\S\n]+(\S+)(?:[^\S\n]+([^\n]+?))?[^\S\n]*$/
 
 function escapeHtml(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -14,8 +14,15 @@ export function snippetsPlugin(md) {
     const tokens = state.tokens
     for (let i = 0; i < tokens.length - 2; i++) {
       if (tokens[i].type !== 'paragraph_open' || tokens[i + 1].type !== 'inline') continue
-      const m = CODE_RE.exec(tokens[i + 1].content.trim())
-      if (!m) continue
+      const content = tokens[i + 1].content.trim()
+      if (!/^@code(\s|$)/.test(content)) continue
+      const m = CODE_RE.exec(content)
+      if (!m) {
+        const msg = `${state.env.relativePath ?? ''}: '@code' must stand alone on its line, followed by a blank line`
+        if (process.env.KRASKA_STRICT) throw new Error(msg)
+        console.error(`[snippets] ${msg}`)
+        continue
+      }
       const chapter = state.env.frontmatter?.code
       let replacement
       try {

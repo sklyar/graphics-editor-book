@@ -11,6 +11,8 @@ import path from 'node:path'
 import { repoRoot, buildSnippet, changedLines, loadSnapshot, SOURCE_EXT } from './snippets.mjs'
 
 const bookDir = path.join(repoRoot, 'book')
+// Actions a chapter may set by hand after `@code <ref>`.
+const KNOWN_ACTIONS = new Set(['новый файл', 'заменить содержимое', 'добавить', 'добавить в файл', 'изменить', 'удалить', 'без изменений'])
 const only = new Set(process.argv.slice(2))
 let failures = 0
 let warnings = 0
@@ -54,19 +56,34 @@ for (const ch of chapters) {
 
   // Refs used by the chapter (outside fenced code blocks).
   const refs = []
-  let inFence = false
-  for (const line of ch.text.split('\n')) {
-    if (/^\s*(```|~~~)/.test(line)) inFence = !inFence
-    if (inFence) continue
-    const m = /^@code\s+(\S+)(?:\s+(.+?))?\s*$/.exec(line.trim())
-    if (m) refs.push(m[1])
+  let fence = null // the opening fence marker while inside a fenced block
+  const textLines = ch.text.split('\n')
+  for (const [n, line] of textLines.entries()) {
+    const f = /^\s*(`{3,}|~{3,})/.exec(line)?.[1]
+    if (f && !fence) fence = f
+    else if (f && fence && f[0] === fence[0] && f.length >= fence.length) fence = null
+    if (fence || f) continue
+    // Like Markdown: up to 3 spaces of indentation, more is an indented code block.
+    if (!/^ {0,3}@code(\s|$)/.test(line)) continue
+    const m = /^@code[^\S\n]+(\S+)(?:[^\S\n]+([^\n]+?))?[^\S\n]*$/.exec(line.trim())
+    if (!m) {
+      fail(`malformed @code line: ${line.trim()}`)
+      continue
+    }
+    refs.push(m[1])
+    if (m[2] && !KNOWN_ACTIONS.has(m[2])) fail(`@code ${m[1]}: unknown action '${m[2]}'`)
+    const next = (textLines[n + 1] ?? '').trim()
+    if (next !== '' && !/^:{3,}$/.test(next)) fail(`@code ${m[1]}: the next line must be blank`)
   }
 
   const covered = new Map() // file -> Set(line)
+  const shownRemovals = new Map() // file -> Set(index)
   const usedRegions = new Set()
   for (const ref of refs) {
     try {
-      buildSnippet(chapter, ref)
+      const s = buildSnippet(chapter, ref)
+      if (!shownRemovals.has(s.file)) shownRemovals.set(s.file, new Set())
+      for (const k of s.shownRemovals) shownRemovals.get(s.file).add(k)
     } catch (e) {
       fail(e.message)
       continue
@@ -88,8 +105,13 @@ for (const ch of chapters) {
 
   const given = new Set((ch.fm.given ?? '').split(/[\s,]+/).filter(Boolean))
   const { result, removedFiles } = changedLines(chapter)
-  for (const { file, lines, parsed } of result) {
+  for (const { file, lines, removals, parsed } of result) {
     if (given.has(file)) continue
+    for (const r of removals) {
+      if (!shownRemovals.get(file)?.has(r.at)) {
+        fail(`${file}: ${r.lines.length} removed line(s) before line ${r.at + 1} are not shown\n      - ${r.lines[0].trim()}`)
+      }
+    }
     const missing = lines.filter((i) => !covered.get(file)?.has(i))
     if (missing.length) {
       const preview = missing
