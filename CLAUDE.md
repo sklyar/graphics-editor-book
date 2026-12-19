@@ -17,7 +17,7 @@
 
 ## Прочитать перед работой
 
-1. [docs/roadmap.md](docs/roadmap.md) — оглавление, статусы глав, что делать дальше.
+1. [docs/roadmap.md](docs/roadmap.md) — оглавление, статусы глав, что делать дальше. Открытые замечания ревью — в [docs/reviews/](docs/reviews/).
 2. [docs/workflow.md](docs/workflow.md) — снимки кода, фрагменты, проверки, порядок работы над
    главой, Definition of Done.
 3. [docs/architecture.md](docs/architecture.md) — модель данных и решения. Не меняйте решения
