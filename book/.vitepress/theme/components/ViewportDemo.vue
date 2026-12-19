@@ -50,22 +50,26 @@ function svgPoint(e: MouseEvent | PointerEvent) {
   return { x: ((e.clientX - r.left) / r.width) * viewW, y: ((e.clientY - r.top) / r.height) * viewH }
 }
 
-let drag: { x: number; y: number } | null = null
+// Only one pointer drags at a time; a second finger is ignored.
+let drag: { id: number; x: number; y: number } | null = null
 function down(e: PointerEvent) {
+  if (drag) return
   ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
-  drag = svgPoint(e)
-  pointer.value = drag
+  const p = svgPoint(e)
+  drag = { id: e.pointerId, ...p }
+  pointer.value = p
 }
 function move(e: PointerEvent) {
+  if (drag && e.pointerId !== drag.id) return
   const p = svgPoint(e)
   if (drag) {
     offset.value = { x: offset.value.x + p.x - drag.x, y: offset.value.y + p.y - drag.y }
-    drag = p
+    drag = { id: drag.id, ...p }
   }
   pointer.value = p
 }
-function up() {
-  drag = null
+function up(e: PointerEvent) {
+  if (drag && e.pointerId === drag.id) drag = null
 }
 function wheel(e: WheelEvent) {
   const p = svgPoint(e)
@@ -152,7 +156,8 @@ const f = (v: number, digits = 2) => v.toFixed(digits)
 <style scoped>
 .view {
   cursor: grab;
-  touch-action: none;
+  /* Vertical swipes still scroll the page; horizontal drags and pinch go to the figure. */
+  touch-action: pan-y;
 }
 .bg {
   fill: var(--vp-c-default-soft);

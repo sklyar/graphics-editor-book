@@ -209,7 +209,7 @@ export function buildSnippet(chapter, ref, action = null) {
   const removedAt = (i) => (removedBefore.get(i) ?? []).some((l) => l.trim() !== '')
   if (showDiff && !wholeFile) {
     let from = start
-    while (from > 0 && start - from < CONTEXT && status[from - 1] === 'same' && !removedAt(from)) from--
+    while (from > 0 && start - from < CONTEXT && status[from - 1] === 'same' && (from === start || !removedAt(from))) from--
     for (let i = from; i < start; i++) push(cur[i], 'c')
   }
   for (let i = start; i < end; i++) {
