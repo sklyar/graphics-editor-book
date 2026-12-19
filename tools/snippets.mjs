@@ -279,8 +279,9 @@ const CODE_RE = /^@code[^\S\n]+(\S+)(?:[^\S\n]+([^\n]+?))?[^\S\n]*$/
 const MENTION_RE = /^\s*@code(\s|$)/
 
 // Returns `@code` directives: { index, line (1-based, in the parsed text), ref, action, error }.
-// `index` is the paragraph_open token of a directive paragraph (its 3 tokens get replaced), or
-// null for a mention outside a paragraph (nothing may be replaced there). A valid directive is a paragraph that consists of the single `@code` line.
+// `index` is the paragraph_open token when the mention is in a paragraph (its 3 tokens may be
+// replaced: by the snippet or by an error box), and null for a mention in a heading, a table cell
+// or an HTML block, where replacing tokens would break the page. A valid directive is a paragraph that consists of the single `@code` line.
 // A mention of `@code` at the start of a line anywhere else (inside a longer paragraph, a heading,
 // a table, an HTML block) is an error: the site would show it as plain text.
 export function findDirectives(tokens) {
@@ -301,7 +302,8 @@ export function findDirectives(tokens) {
     const line = (tokens[k]?.map?.[0] ?? 0) + (tokens[k] === block ? at : 0) + 1
     const m = isParagraph ? CODE_RE.exec(content.trim()) : null
     if (!m) {
-      result.push({ index: null, line, error: `'@code' must be a paragraph of its own: ${lines[at].trim().slice(0, 60)}` })
+      const error = `'@code' must be a paragraph of its own: ${lines[at].trim().slice(0, 60)}`
+      result.push({ index: isParagraph ? i - 1 : null, line, error })
     } else if (m[2] && !KNOWN_ACTIONS.has(m[2])) {
       result.push({ index: i - 1, line, ref: m[1], error: `@code ${m[1]}: unknown action '${m[2]}'` })
     } else {

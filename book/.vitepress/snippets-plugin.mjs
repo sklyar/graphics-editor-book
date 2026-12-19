@@ -17,11 +17,15 @@ export function snippetsPlugin(md) {
       collected.push(...findDirectives(tokens))
       return
     }
+    // Lines in tokens are counted without the frontmatter; report source file lines.
+    const src = state.env.relativePath ?? ''
+    const fmLines = state.src.split('\n').length - (state.env.content ?? state.src).split('\n').length
+    const where = (d) => `${src}:${d.line + Math.max(0, fmLines)}`
     // From the end, so that replacing a paragraph does not shift the indexes still to process.
     for (const d of findDirectives(tokens).reverse()) {
       if (d.index === null) {
-        // Not a paragraph (heading, table, HTML block): report, but leave the tokens alone.
-        const msg = `${state.env.relativePath ?? ''}: ${d.error}`
+        // A heading, a table cell or an HTML block: report, but leave the tokens alone.
+        const msg = `${where(d)}: ${d.error}`
         if (process.env.KRASKA_STRICT) throw new Error(msg)
         console.error(`[snippets] ${msg}`)
         continue
@@ -42,7 +46,7 @@ export function snippetsPlugin(md) {
         fence.map = tokens[d.index].map
         replacement = [caption, fence]
       } catch (e) {
-        const msg = `${state.env.relativePath ?? ''}: ${e.message}`
+        const msg = `${where(d)}: ${e.message}`
         if (process.env.KRASKA_STRICT) throw new Error(msg)
         console.error(`[snippets] ${msg}`)
         const err = new state.Token('html_block', '', 0)
