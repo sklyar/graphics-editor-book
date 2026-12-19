@@ -11,6 +11,12 @@ export function snippetsPlugin(md) {
   md.core.ruler.after('block', 'kraska-snippets', (state) => {
     const tokens = state.tokens
     const chapter = state.env.frontmatter?.code
+    // Collect mode (tools/check-book.mjs): record the directives, render nothing, never throw.
+    const collected = state.env.kraskaDirectives
+    if (Array.isArray(collected)) {
+      collected.push(...findDirectives(tokens))
+      return
+    }
     // From the end, so that replacing a paragraph does not shift the indexes still to process.
     for (const d of findDirectives(tokens).reverse()) {
       let replacement
@@ -41,6 +47,8 @@ export function snippetsPlugin(md) {
   })
 }
 
+// Shiki transformer: reads line kinds from the code block meta (`kl=...`, set by the plugin above)
+// and sets line classes. The classes match VitePress styles for diffs: `diff add`, `diff remove`.
 export const lineKindsTransformer = {
   name: 'kraska:line-kinds',
   pre(node) {

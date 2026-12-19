@@ -278,23 +278,31 @@ export const KNOWN_ACTIONS = new Set([
 const CODE_RE = /^@code[^\S\n]+(\S+)(?:[^\S\n]+([^\n]+?))?[^\S\n]*$/
 const MENTION_RE = /^\s*@code(\s|$)/
 
-// Returns directives found in paragraphs: { index (of paragraph_open), line (1-based), ref,
-// action, error }. A valid directive is a paragraph that consists of the single `@code` line.
+// Returns `@code` directives: { index (of paragraph_open), line (1-based, in the parsed text),
+// ref, action, error }. A valid directive is a paragraph that consists of the single `@code` line.
+// A mention of `@code` at the start of a line anywhere else (inside a longer paragraph, a heading,
+// a table, an HTML block) is an error: the site would show it as plain text.
 export function findDirectives(tokens) {
   const result = []
-  for (let i = 0; i < tokens.length - 2; i++) {
-    if (tokens[i].type !== 'paragraph_open' || tokens[i + 1].type !== 'inline') continue
-    const content = tokens[i + 1].content.trim()
-    if (!content.split('\n').some((l) => MENTION_RE.test(l))) continue
-    const line = (tokens[i].map?.[0] ?? 0) + 1
-    const m = CODE_RE.exec(content)
+  tokens.forEach((t, i) => {
+    let content
+    if (t.type === 'inline') content = t.content
+    else if (t.type === 'html_block') content = t.content
+    else return
+    const lines = content.split('\n')
+    const at = lines.findIndex((l) => MENTION_RE.test(l))
+    if (at < 0) return
+    const block = t.type === 'inline' ? tokens[i - 1] : t
+    const line = (block?.map?.[0] ?? 0) + at + 1
+    const isParagraph = t.type === 'inline' && block?.type === 'paragraph_open'
+    const m = isParagraph ? CODE_RE.exec(content.trim()) : null
     if (!m) {
-      result.push({ index: i, line, error: `'@code' must stand alone, with blank lines before and after: ${content.slice(0, 60)}` })
+      result.push({ index: i - 1, line, error: `'@code' must be a paragraph of its own: ${lines[at].trim().slice(0, 60)}` })
     } else if (m[2] && !KNOWN_ACTIONS.has(m[2])) {
-      result.push({ index: i, line, ref: m[1], error: `@code ${m[1]}: unknown action '${m[2]}'` })
+      result.push({ index: i - 1, line, ref: m[1], error: `@code ${m[1]}: unknown action '${m[2]}'` })
     } else {
-      result.push({ index: i, line, ref: m[1], action: m[2] ?? null })
+      result.push({ index: i - 1, line, ref: m[1], action: m[2] ?? null })
     }
-  }
+  })
   return result
 }

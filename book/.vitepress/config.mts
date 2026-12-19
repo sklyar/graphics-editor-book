@@ -1,8 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { defineConfig, type DefaultTheme } from 'vitepress'
-import container from 'markdown-it-container'
-import { snippetsPlugin, lineKindsTransformer } from './snippets-plugin.mjs'
+import { markdownOptions } from './markdown.mjs'
 
 const bookDir = path.resolve(__dirname, '..')
 
@@ -55,41 +54,13 @@ function sidebar(): DefaultTheme.SidebarItem[] {
   return items
 }
 
-const containers: Record<string, string> = {
-  'swift-go': 'Swift для гоферов',
-  math: 'Математика',
-  platform: 'Платформа',
-  aside: 'Заметка на полях',
-  exercises: 'Упражнения',
-}
-
 export default defineConfig({
   lang: 'ru-RU',
   title: 'Краска',
   description: 'Компьютерная графика на практике: пишем растровый редактор для macOS на Swift',
   cleanUrls: true,
   lastUpdated: false,
-  markdown: {
-    math: true,
-    theme: { light: 'github-light', dark: 'github-dark' },
-    codeTransformers: [lineKindsTransformer],
-    config: (md) => {
-      md.use(snippetsPlugin)
-      for (const [name, title] of Object.entries(containers)) {
-        md.use(container, name, {
-          render(tokens: any[], idx: number) {
-            const token = tokens[idx]
-            if (token.nesting === 1) {
-              const custom = token.info.trim().slice(name.length).trim()
-              const heading = custom || title
-              return `<div class="kbox kbox-${name}"><p class="kbox-title">${md.renderInline(heading)}</p>\n`
-            }
-            return '</div>\n'
-          },
-        })
-      }
-    },
-  },
+  markdown: markdownOptions,
   themeConfig: {
     sidebar: sidebar(),
     outline: { level: [2, 3], label: 'В этой главе' },

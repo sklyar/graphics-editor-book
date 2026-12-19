@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Checks that the book and the code snapshots agree:
-//  - every `@code` reference in a chapter resolves; the line stands alone (blank lines around it),
-//    and a hand-written caption action is one of KNOWN_ACTIONS. Directives are found with
-//    markdown-it and the same function as the site plugin (findDirectives).
+//  - every `@code` reference in a chapter resolves; the directive is a paragraph of its own, and a
+//    hand-written caption action is one of KNOWN_ACTIONS. Directives are found by the site's own
+//    renderer (VitePress createMarkdownRenderer with book/.vitepress/markdown.mjs).
 //  - every line added in a chapter's snapshot (compared with the previous snapshot) is shown in the
 //    chapter, i.e. lies inside a referenced region or file;
 //  - every removal of non-blank lines is shown in at least one snippet;
@@ -12,16 +12,16 @@
 
 import fs from 'node:fs'
 import path from 'node:path'
-import MarkdownIt from 'markdown-it'
-import container from 'markdown-it-container'
-import { repoRoot, buildSnippet, changedLines, loadSnapshot, findDirectives, SOURCE_EXT } from './snippets.mjs'
+import { createMarkdownRenderer } from 'vitepress'
+import { markdownOptions } from '../book/.vitepress/markdown.mjs'
+import { repoRoot, buildSnippet, changedLines, loadSnapshot, SOURCE_EXT } from './snippets.mjs'
 
 const bookDir = path.join(repoRoot, 'book')
 const only = new Set(process.argv.slice(2))
 
-// The same block structure as the site: any `::: name` container, so paragraphs inside containers
-// are split the same way as in VitePress.
-const md = new MarkdownIt({ html: true }).use(container, 'any', { validate: () => true })
+// The site's own Markdown renderer with the site's options. The snippets plugin runs in collect
+// mode (env.kraskaDirectives), so the check sees exactly the directives the site sees.
+const md = await createMarkdownRenderer(bookDir, markdownOptions, '/', { warn() {}, info() {}, error: console.error })
 
 let failures = 0
 let warnings = 0
@@ -63,10 +63,14 @@ for (const ch of chapters) {
   const snap = loadSnapshot(chapter)
   for (const e of snap.errors) fail(e)
 
-  // Directives, found exactly as the site plugin finds them. Frontmatter is blanked, keeping lines.
-  const body = ch.text.replace(/^---\n[\s\S]*?\n---/, (fm) => fm.replace(/[^\n]/g, ''))
+  // Directives, found by the site's renderer. VitePress removes the frontmatter before parsing,
+  // so line numbers are shifted by its length.
+  const env = { kraskaDirectives: [], relativePath: ch.file }
+  md.render(ch.text, env)
+  const fmLines = /^---\n[\s\S]*?\n---\n/.exec(ch.text)?.[0].split('\n').length - 1 || 0
   const refs = []
-  for (const d of findDirectives(md.parse(body, {}))) {
+  for (const d of env.kraskaDirectives) {
+    d.line += fmLines
     if (d.error) fail(`${ch.file}:${d.line}: ${d.error}`)
     if (d.ref) refs.push(d.ref)
   }
