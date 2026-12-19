@@ -13,6 +13,7 @@ check-book:
 
 check-widgets:
 	tools/harness/ch03-lines-crosscheck/run.sh
+	tools/harness/ch07-dab-crosscheck/run.sh
 
 test:
 	@test -n "$(CH)" || (echo "usage: make test CH=03" && exit 1)

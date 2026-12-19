@@ -38,6 +38,12 @@ graphics:
   8-bit premultiplied precision loss at low alpha: 6
   checkerboard drawn by the canvas, not stored in the document: 6
   known defect: translucent pencil darkens segment joints (fixed in ch 8): 6
+  aliasing as point sampling, naive disc, popping: 7
+  coverage as area fraction, supersampling as reference: 7
+  signed distance, coverage ≈ clamp(0.5 − s): 7
+  hardness, smoothstep falloff, min(edge, soft): 7
+  dab bounding box with margin, subpixel dab centers: 7
+  one dab per event: gaps and opacity buildup (fixed in ch 8): 7
 
 swift:
   struct, stored properties, let/var: 1
@@ -87,6 +93,9 @@ swift:
   integer literal type inference; arithmetic on literals inside #expect: 6
   Self inside a type: 6
   tuple arguments in @Test(arguments:): 6
+  function types, closures as parameters, non-escaping by default, @escaping, capture: 7
+  enums with raw values, CaseIterable, Identifiable (var id: Self): 7
+  "@Binding vs @Bindable, memberwise initializer of a View": 7
 
 platform:
   Xcode project, local Swift package: 1
@@ -110,3 +119,6 @@ platform:
   toolbar, ToolbarItem, HStack, Slider, Text, monospacedDigit: 6
   NSImage(size:flipped:drawingHandler:), NSColor(patternImage:), pattern color as layer background: 6
   sublayer order = drawing order: 6
+  Picker with ForEach and tag, pickerStyle(.segmented), disabled: 7
+  inspector panel, Form/Section, formStyle(.grouped), Button with SF Symbol: 7
+  toolbar overflow: items that don't fit go to the » menu: 7
