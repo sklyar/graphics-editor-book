@@ -134,7 +134,7 @@ export function lineStatus(prevLines, curLines) {
 
 const CONTEXT = 2
 
-// Builds the snippet: code with Shiki notations and a caption.
+// Builds the snippet: code lines, the kind of each line, and a caption.
 export function buildSnippet(chapter, ref) {
   const snap = loadSnapshot(chapter)
   let file
@@ -164,33 +164,39 @@ export function buildSnippet(chapter, ref) {
   const prevLines = prevParsed ? prevParsed.lines : null
   const { status, removedBefore } = lineStatus(prevLines, cur)
 
+  // Each output line gets a kind: 'a' added, 'r' removed, 'c' context, '.' unchanged.
   const out = []
+  const kinds = []
+  const push = (line, kind) => {
+    out.push(line)
+    kinds.push(kind)
+  }
   let added = 0
   let removed = 0
   let same = 0
   const showDiff = prevLines !== null
   const emitRemoved = (k) => {
     for (const l of removedBefore.get(k) ?? []) {
-      out.push(`${l} // [!code --]`)
-      removed++
+      push(l, 'r')
+      if (l.trim() !== '') removed++
     }
   }
   if (showDiff && !wholeFile) {
-    for (let i = Math.max(0, start - CONTEXT); i < start; i++) out.push(`${cur[i]} // [!code ctx]`)
+    for (let i = Math.max(0, start - CONTEXT); i < start; i++) push(cur[i], 'c')
   }
   for (let i = start; i < end; i++) {
     if (showDiff) emitRemoved(i)
-    if (showDiff && status[i] === 'added' && cur[i].trim() !== '') {
-      out.push(`${cur[i]} // [!code ++]`)
-      added++
+    if (showDiff && status[i] === 'added') {
+      push(cur[i], 'a')
+      if (cur[i].trim() !== '') added++
     } else {
-      out.push(cur[i])
+      push(cur[i], '.')
       if (cur[i].trim() !== '') same++
     }
   }
   if (showDiff) emitRemoved(end)
   if (showDiff && !wholeFile) {
-    for (let i = end; i < Math.min(cur.length, end + CONTEXT); i++) out.push(`${cur[i]} // [!code ctx]`)
+    for (let i = end; i < Math.min(cur.length, end + CONTEXT); i++) push(cur[i], 'c')
   }
 
   let action
@@ -200,7 +206,7 @@ export function buildSnippet(chapter, ref) {
   else if (added === 0) action = 'удалить'
   else action = 'изменить'
 
-  return { file, action, code: out.join('\n'), lang: langFor(file) }
+  return { file, action, code: out.join('\n'), kinds: kinds.join(''), lang: langFor(file) }
 }
 
 function langFor(file) {

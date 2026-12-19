@@ -1,9 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { defineConfig, type DefaultTheme } from 'vitepress'
-import { transformerNotationMap } from '@shikijs/transformers'
 import container from 'markdown-it-container'
-import { snippetsPlugin } from './snippets-plugin.mjs'
+import { snippetsPlugin, lineKindsTransformer } from './snippets-plugin.mjs'
 
 const bookDir = path.resolve(__dirname, '..')
 
@@ -73,7 +72,7 @@ export default defineConfig({
   markdown: {
     math: true,
     theme: { light: 'github-light', dark: 'github-dark' },
-    codeTransformers: [transformerNotationMap({ classMap: { ctx: 'ctx' }, matchAlgorithm: 'v3' })],
+    codeTransformers: [lineKindsTransformer],
     config: (md) => {
       md.use(snippetsPlugin)
       for (const [name, title] of Object.entries(containers)) {

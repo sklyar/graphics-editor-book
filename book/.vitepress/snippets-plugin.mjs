@@ -26,7 +26,7 @@ export function snippetsPlugin(md) {
           `<div class="snippet-caption"><span class="snippet-file">${escapeHtml(s.file)}</span>` +
           `<span class="snippet-action">${escapeHtml(s.action)}</span></div>\n`
         const fence = new state.Token('fence', 'code', 0)
-        fence.info = s.lang
+        fence.info = `${s.lang} kl=${s.kinds}`
         fence.content = s.code + '\n'
         fence.markup = '```'
         fence.map = tokens[i].map
@@ -43,4 +43,21 @@ export function snippetsPlugin(md) {
       i += replacement.length - 1
     }
   })
+}
+
+// Shiki transformer: reads line kinds from the code block meta (`kl=...`) and sets line classes.
+// The classes match VitePress styles for diffs: `diff add`, `diff remove`.
+export const lineKindsTransformer = {
+  name: 'kraska:line-kinds',
+  pre(node) {
+    const kinds = /\bkl=([.acr]+)/.exec(this.options.meta?.__raw ?? '')?.[1]
+    if (kinds && /[ar]/.test(kinds)) this.addClassToHast(node, 'has-diff')
+  },
+  line(node, line) {
+    const kinds = /\bkl=([.acr]+)/.exec(this.options.meta?.__raw ?? '')?.[1]
+    const kind = kinds?.[line - 1]
+    if (kind === 'a') this.addClassToHast(node, ['diff', 'add'])
+    else if (kind === 'r') this.addClassToHast(node, ['diff', 'remove'])
+    else if (kind === 'c') this.addClassToHast(node, 'ctx')
+  },
 }

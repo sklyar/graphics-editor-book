@@ -166,3 +166,13 @@
   touch-action: none;
   user-select: none;
 }
+
+/* A wider text column: code listings need room. */
+@media (min-width: 960px) {
+  .VPDoc .content-container {
+    max-width: 800px !important;
+  }
+  .VPDoc.has-aside .content-container {
+    max-width: 760px !important;
+  }
+}
