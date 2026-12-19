@@ -74,7 +74,7 @@ function up(e: PointerEvent) {
 function wheel(e: WheelEvent) {
   const p = svgPoint(e)
   pointer.value = p
-  // deltaMode: 0 — пиксели, 1 — строки (колесо мыши в Firefox), 2 — страницы.
+  // deltaMode: 0 pixels, 1 lines (a mouse wheel in Firefox), 2 pages.
   const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1)
   zoomTo(scale.value * Math.pow(1.002, -dy), p)
 }
@@ -108,6 +108,7 @@ const f = (v: number, digits = 2) => v.toFixed(digits)
       @pointermove="move"
       @pointerup="up"
       @pointercancel="up"
+      @lostpointercapture="up"
       @wheel.prevent="wheel"
     >
       <clipPath id="vp-clip"><rect x="0" y="0" :width="viewW" :height="viewH" /></clipPath>
@@ -156,8 +157,7 @@ const f = (v: number, digits = 2) => v.toFixed(digits)
 <style scoped>
 .view {
   cursor: grab;
-  /* Vertical swipes still scroll the page; horizontal drags and pinch go to the figure. */
-  touch-action: pan-y;
+  touch-action: none;
 }
 .bg {
   fill: var(--vp-c-default-soft);
