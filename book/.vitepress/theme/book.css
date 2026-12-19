@@ -70,7 +70,7 @@
   opacity: 0.45;
 }
 
-/* Boxes: Swift for gophers, math, platform, margin notes, exercises. */
+/* Boxes: Swift for gophers, math, platform, margin notes. */
 .kbox {
   margin: 1.4em 0;
   padding: 0.6em 1.1em 0.8em;
@@ -109,9 +109,6 @@
 }
 .kbox-aside .kbox-title {
   color: #b5861f;
-}
-.kbox-exercises {
-  border-color: var(--vp-c-brand-1);
 }
 
 /* Figures. */

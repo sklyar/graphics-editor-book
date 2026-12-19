@@ -19,6 +19,13 @@ export function snippetsPlugin(md) {
     }
     // From the end, so that replacing a paragraph does not shift the indexes still to process.
     for (const d of findDirectives(tokens).reverse()) {
+      if (d.index === null) {
+        // Not a paragraph (heading, table, HTML block): report, but leave the tokens alone.
+        const msg = `${state.env.relativePath ?? ''}: ${d.error}`
+        if (process.env.KRASKA_STRICT) throw new Error(msg)
+        console.error(`[snippets] ${msg}`)
+        continue
+      }
       let replacement
       try {
         if (d.error) throw new Error(d.error)

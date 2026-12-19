@@ -67,7 +67,8 @@ for (const ch of chapters) {
   // so line numbers are shifted by its length.
   const env = { kraskaDirectives: [], relativePath: ch.file }
   md.render(ch.text, env)
-  const fmLines = /^---\n[\s\S]*?\n---\n/.exec(ch.text)?.[0].split('\n').length - 1 || 0
+  // VitePress puts the text without frontmatter into env.content.
+  const fmLines = ch.text.split('\n').length - (env.content ?? ch.text).split('\n').length
   const refs = []
   for (const d of env.kraskaDirectives) {
     d.line += fmLines
