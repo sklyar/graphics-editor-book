@@ -30,6 +30,14 @@ graphics:
   keep exact values, show a rounded copy: 4
   cache a derived result by revision number: 4
   EXIF orientation: 5
+  alpha as coverage and as opacity: 6
+  Porter–Duff over, straight and premultiplied forms: 6
+  premultiplied alpha, rule r,g,b <= a, opacity = multiply all channels: 6
+  dark fringe when averaging straight alpha: 6
+  unpremultiply, a = 0 has no color: 6
+  8-bit premultiplied precision loss at low alpha: 6
+  checkerboard drawn by the canvas, not stored in the document: 6
+  known defect: translucent pencil darkens segment joints (fixed in ch 8): 6
 
 swift:
   struct, stored properties, let/var: 1
@@ -74,6 +82,11 @@ swift:
   property observers didSet/willSet, oldValue cost: 4
   try?, try!: 5
   closures with parameters ({ x -> T in }), $0/$1, zip/filter/count: 5
+  operator overloading (static func +, *) in an extension: 6
+  "@Bindable, Binding, $ projection of a property wrapper": 6
+  integer literal type inference; arithmetic on literals inside #expect: 6
+  Self inside a type: 6
+  tuple arguments in @Test(arguments:): 6
 
 platform:
   Xcode project, local Swift package: 1
@@ -93,3 +106,7 @@ platform:
   Window scene, Commands, CommandGroup(replacing:), keyboardShortcut: 5
   NSOpenPanel, NSSavePanel, NSAlert(error:), App Sandbox user-selected files: 5
   AppKit Observation tracking in updateLayer (macOS 26+): 5
+  CGImageAlphaInfo premultipliedLast / last; bitmap contexts support only premultiplied alpha: 6
+  toolbar, ToolbarItem, HStack, Slider, Text, monospacedDigit: 6
+  NSImage(size:flipped:drawingHandler:), NSColor(patternImage:), pattern color as layer background: 6
+  sublayer order = drawing order: 6

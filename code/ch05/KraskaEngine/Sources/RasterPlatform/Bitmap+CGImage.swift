@@ -56,7 +56,8 @@ extension Bitmap {
             return true
         }
         guard drawn else { return nil }
-        // Четвёртый байт формата noneSkipLast контекст не заполняет: пиксели у нас непрозрачные.
+        // Что окажется в четвёртом байте формата noneSkipLast, формат не обещает.
+        // Пиксели у нас непрозрачные: записываем 255 сами.
         for i in stride(from: 3, to: bytes.count, by: 4) {
             bytes[i] = 255
         }
