@@ -50,6 +50,10 @@ graphics:
   eraser as destination-out: 8
   result independent of how events split the path (test property): 8
   undo record = touched rectangle of the before-image: 8
+  sRGB codes vs linear light, transfer function, perceptual reason for encoding: 9
+  linear light inside, sRGB at four boundaries (file in/out, screen, picked color): 9
+  premultiplied conversion: unpremultiply, decode/encode, premultiply; alpha is not encoded: 9
+  complementary lights add to gray; blending in codes darkens: 9
 
 swift:
   struct, stored properties, let/var: 1
@@ -105,6 +109,8 @@ swift:
   weak references: 8
   "@discardableResult, optional map, if let shorthand": 8
   closures that mutate captured variables (non-escaping): 8
+  caseless enum as a namespace, pow from the C math library: 9
+  Binding(get:set:) in practice, didSet with oldValue guard: 9
 
 platform:
   Xcode project, local Swift package: 1
@@ -133,3 +139,4 @@ platform:
   toolbar overflow: items that don't fit go to the » menu: 7
   UndoManager: registerUndo(withTarget:), setActionName, removeAllActions(withTarget:), groupsByEvent: 8
   viewDidMoveToWindow; window?.undoManager vs responder chain: 8
+  ColorPicker (temporary, replaced in ch 10), CGColor.converted(to:), Toggle: 9
