@@ -18,6 +18,15 @@ graphics:
   Bresenham, decision variable: 3
   octants, major axis, gentle vs steep, tie rule: 3
   clipping single pixels (plot): 2
+  document vs view coordinates, affine map scale + offset and its inverse: 4
+  zoom around an anchor point: 4
+  100% = one document pixel per screen pixel, zoom = scale × backingScaleFactor: 4
+  nearest-neighbor display, uneven pixel widths, aligning offset to screen pixels: 4
+  mipmaps (mentioned): 4
+  file ↔ buffer boundary, normalization by drawing into CGContext: 5
+  conversion losses (P3 → sRGB, 16 → 8 bit, alpha flattened over white): 5
+  exact byte ↔ Float round trip: 5
+  golden image tests, blind spot of write-read round trips: 5
 
 swift:
   struct, stored properties, let/var: 1
@@ -49,6 +58,16 @@ swift:
   Swift Testing (@Test, #expect, arguments), macros as code generation: 3
   multi-line string literals: 3
   where clause in for-in: 3
+  Double vs Float precision: 4
+  static methods as named constructors: 4
+  stride(from:through:by:), nil-coalescing ??: 4
+  comparing floating-point values with a tolerance: 4
+  throws/try/do/catch, typed throws, Error, LocalizedError: 5
+  enums with associated values, exhaustive switch, switch expression: 5
+  failable init (init?), self = in a struct init: 5
+  withUnsafeMutableBytes (first unsafe pointer): 5
+  "@Observable, @ObservationIgnored": 5
+  "#filePath, #expect(throws:), Issue.record": 5
 
 platform:
   Xcode project, local Swift package: 1
@@ -60,3 +79,11 @@ platform:
   NSEvent.isMouseCoalescingEnabled (mentioned): 2
   mouseUp, events go to the view that got mouseDown: 3
   swift test: 3
+  CALayer sublayers and frame, CAShapeLayer, CGMutablePath: 4
+  minificationFilter trilinear, implicit animations, CATransaction.setDisableActions: 4
+  scrollWheel, magnify(with:), smartMagnify(with:), setFrameSize, viewDidChangeBackingProperties: 4
+  defaultSize, windowResizability(.contentMinSize): 4
+  ImageIO (CGImageSource, CGImageDestination), CGContext over own memory, UTType: 5
+  Window scene, Commands, CommandGroup(replacing:), keyboardShortcut: 5
+  NSOpenPanel, NSSavePanel, NSAlert(error:), App Sandbox user-selected files: 5
+  AppKit Observation tracking in updateLayer (macOS 26+): 5

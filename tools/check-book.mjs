@@ -121,7 +121,14 @@ for (const ch of chapters) {
       fail(`${file}: ${missing.length} new line(s) are not shown in the chapter\n${preview}`)
     }
   }
-  for (const f of removedFiles) warn(`file removed in this chapter: ${f} (mention it in the text)`)
+  // A deleted file must be listed in the frontmatter `removed:` — a sign that the text tells the reader.
+  const removedListed = new Set((ch.fm.removed ?? '').split(/[\s,]+/).filter(Boolean))
+  for (const f of removedFiles) {
+    if (!removedListed.has(f)) warn(`file removed in this chapter: ${f} (say it in the text, then list it in frontmatter 'removed:')`)
+  }
+  for (const f of removedListed) {
+    if (!removedFiles.includes(f)) fail(`frontmatter 'removed:' lists ${f}, but the file was not removed`)
+  }
 
   for (const [file, parsed] of snap.files) {
     for (const name of parsed.regions.keys()) {
