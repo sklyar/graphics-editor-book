@@ -20,7 +20,7 @@ const bookDir = path.join(repoRoot, 'book')
 const only = new Set(process.argv.slice(2))
 
 // The site's own Markdown renderer with the site's options. The snippets plugin runs in collect
-// mode (env.kraskaDirectives), so the check sees exactly the directives the site sees.
+// mode (env.paintDirectives), so the check sees exactly the directives the site sees.
 const md = await createMarkdownRenderer(bookDir, markdownOptions, '/', { warn() {}, info() {}, error: console.error })
 
 let failures = 0
@@ -65,12 +65,12 @@ for (const ch of chapters) {
 
   // Directives, found by the site's renderer. VitePress removes the frontmatter before parsing,
   // so line numbers are shifted by its length.
-  const env = { kraskaDirectives: [], relativePath: ch.file }
+  const env = { paintDirectives: [], relativePath: ch.file }
   md.render(ch.text, env)
   // VitePress puts the text without frontmatter into env.content.
   const fmLines = ch.text.split('\n').length - (env.content ?? ch.text).split('\n').length
   const refs = []
-  for (const d of env.kraskaDirectives) {
+  for (const d of env.paintDirectives) {
     d.line += fmLines
     if (d.error) fail(`${ch.file}:${d.line}: ${d.error}`)
     if (d.ref) refs.push(d.ref)

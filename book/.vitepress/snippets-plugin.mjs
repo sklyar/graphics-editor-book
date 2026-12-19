@@ -9,11 +9,11 @@ function escapeHtml(s) {
 }
 
 export function snippetsPlugin(md) {
-  md.core.ruler.after('block', 'kraska-snippets', (state) => {
+  md.core.ruler.after('block', 'paint-snippets', (state) => {
     const tokens = state.tokens
     const chapter = state.env.frontmatter?.code
     // Collect mode (tools/check-book.mjs): record the directives, render nothing, never throw.
-    const collected = state.env.kraskaDirectives
+    const collected = state.env.paintDirectives
     if (Array.isArray(collected)) {
       collected.push(...findDirectives(tokens))
       return
@@ -29,7 +29,7 @@ export function snippetsPlugin(md) {
       if (d.index === null) {
         // A heading, a table cell or an HTML block: report, but leave the tokens alone.
         const msg = `${where(d)}: ${d.error}`
-        if (process.env.KRASKA_STRICT) throw new Error(msg)
+        if (process.env.PAINT_STRICT) throw new Error(msg)
         console.error(`[snippets] ${msg}`)
         continue
       }
@@ -50,7 +50,7 @@ export function snippetsPlugin(md) {
         replacement = [caption, fence]
       } catch (e) {
         const msg = `${where(d)}: ${e.message}`
-        if (process.env.KRASKA_STRICT) throw new Error(msg)
+        if (process.env.PAINT_STRICT) throw new Error(msg)
         console.error(`[snippets] ${msg}`)
         const err = new state.Token('html_block', '', 0)
         err.content = `<div class="snippet-error">Ошибка фрагмента: ${escapeHtml(e.message)}</div>\n`
@@ -64,7 +64,7 @@ export function snippetsPlugin(md) {
 // Shiki transformer: reads line kinds from the code block meta (`kl=...`, set by the plugin above)
 // and sets line classes. The classes match VitePress styles for diffs: `diff add`, `diff remove`.
 export const lineKindsTransformer = {
-  name: 'kraska:line-kinds',
+  name: 'paint:line-kinds',
   pre(node) {
     const kinds = /\bkl=([.acr]+)/.exec(this.options.meta?.__raw ?? '')?.[1]
     if (kinds && /[ar]/.test(kinds)) this.addClassToHast(node, 'has-diff')

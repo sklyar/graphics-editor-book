@@ -1,5 +1,5 @@
 // Brush dab coverage, the same as Brush.coverage(atDistance:) and Bitmap.stamp in chapter 7
-// (code/ch07/KraskaEngine/Sources/Raster/Brush.swift). Swift computes in Float, so every Float
+// (code/ch07/PaintEngine/Sources/Raster/Brush.swift). Swift computes in Float, so every Float
 // operation here is rounded with Math.fround. tools/harness/ch07-dab-crosscheck compares the two.
 const f = Math.fround
 

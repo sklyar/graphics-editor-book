@@ -6,7 +6,7 @@ code: ch07
 
 # Отпечаток кисти
 
-<p class="lead">Карандаш красит по одному пикселю и только целиком. В этой главе у «Краски» появится кисть: круглый отпечаток любого размера, с гладким краем и с мягкостью, которую можно настроить.</p>
+<p class="lead">Карандаш красит по одному пикселю и только целиком. В этой главе у Paint появится кисть: круглый отпечаток любого размера, с гладким краем и с мягкостью, которую можно настроить.</p>
 
 К концу главы на панели инструментов будет переключатель «Карандаш / Кисть», а справа в окне — панель настроек с ползунками «Размер», «Жёсткость» и «Непрозрачность». Кисть кладёт круглый отпечаток (dab) с центром ровно под курсором — с точностью до долей пикселя. Край отпечатка сглажен: увеличьте его лупой, и вы увидите не лесенку, а пиксели промежуточной плотности. Жёсткость 0 делает отпечаток мягким пятном, которое тает от центра к краю.
 
@@ -142,7 +142,7 @@ $$f(t) = t^2\,(3 - 2t).$$
 
 ## Кисть в движке
 
-Отпечаток описывают два числа: диаметр и жёсткость. Создайте файл `KraskaEngine/Sources/Raster/Brush.swift`:
+Отпечаток описывают два числа: диаметр и жёсткость. Создайте файл `PaintEngine/Sources/Raster/Brush.swift`:
 
 @code brush
 
@@ -189,7 +189,7 @@ $$f(t) = t^2\,(3 - 2t).$$
 
 ## Тесты: сравним с точным ответом
 
-Формула приближённая. Насколько приближённая, лучше проверять тестом, а не верить на слово. Эталоном будет перебор точек. Создайте файл `KraskaEngine/Tests/RasterTests/BrushTests.swift` и начните его со вспомогательной функции:
+Формула приближённая. Насколько приближённая, лучше проверять тестом, а не верить на слово. Эталоном будет перебор точек. Создайте файл `PaintEngine/Tests/RasterTests/BrushTests.swift` и начните его со вспомогательной функции:
 
 @code brush-tests-supersampling
 
@@ -240,20 +240,20 @@ $$f(t) = t^2\,(3 - 2t).$$
 **Запустите тесты** из папки проекта:
 
 ```sh
-swift test --package-path KraskaEngine
+swift test --package-path PaintEngine
 ```
 
 Все тесты, кроме одного, пройдут. Упадёт `dabsMatchGolden`: эталона ещё нет.
 
 ```text
-✘ Test dabsMatchGolden() recorded an issue at BrushTests.swift:86:2: Caught error: .cannotRead(file:///…/KraskaEngine/Tests/RasterTests/Golden/dabs.png)
+✘ Test dabsMatchGolden() recorded an issue at BrushTests.swift:86:2: Caught error: .cannotRead(file:///…/PaintEngine/Tests/RasterTests/Golden/dabs.png)
 ✘ Test run with 24 tests in 0 suites failed after 0.490 seconds with 1 issue.
 ```
 
 Запишите эталон. Чтобы не перезаписывать заодно эталон веера из главы 5, запустите только этот тест: параметр `--filter` оставляет тесты, в имени которых есть указанная строка.
 
 ```sh
-KRASKA_RECORD_GOLDEN=1 swift test --package-path KraskaEngine --filter dabsMatchGolden
+PAINT_RECORD_GOLDEN=1 swift test --package-path PaintEngine --filter dabsMatchGolden
 ```
 
 ```text
@@ -261,7 +261,7 @@ KRASKA_RECORD_GOLDEN=1 swift test --package-path KraskaEngine --filter dabsMatch
 ↳ эталон dabs.png записан заново — проверьте его глазами
 ```
 
-Тест в режиме записи падает нарочно — чтобы вы посмотрели на картинку. Откройте `KraskaEngine/Tests/RasterTests/Golden/dabs.png` в Просмотре и увеличьте:
+Тест в режиме записи падает нарочно — чтобы вы посмотрели на картинку. Откройте `PaintEngine/Tests/RasterTests/Golden/dabs.png` в Просмотре и увеличьте:
 
 <figure>
   <img class="pixelated" src="/fig/ch07/dabs-golden.png" width="576" alt="Эталонная картинка 72 на 30 пикселей: сверху шесть чёрных кругов растущего размера со сглаженными краями, снизу шесть размытых пятен растущего размера">
@@ -286,7 +286,7 @@ KRASKA_RECORD_GOLDEN=1 swift test --package-path KraskaEngine --filter dabsMatch
 
 ### Инструмент
 
-Создайте в приложении файл `Kraska/Tool.swift`:
+Создайте в приложении файл `Paint/Tool.swift`:
 
 @code tool
 
@@ -348,7 +348,7 @@ KRASKA_RECORD_GOLDEN=1 swift test --package-path KraskaEngine --filter dabsMatch
 
 ### Ползунки
 
-Настроек у нас теперь три — размер, жёсткость и непрозрачность, — и все устроены одинаково: подпись, ползунок, значение. В главе 6 мы написали такую строку прямо в `ContentView`. Три копии — повод вынести её в свой вид. Создайте файл `Kraska/LabeledSlider.swift`:
+Настроек у нас теперь три — размер, жёсткость и непрозрачность, — и все устроены одинаково: подпись, ползунок, значение. В главе 6 мы написали такую строку прямо в `ContentView`. Три копии — повод вынести её в свой вид. Создайте файл `Paint/LabeledSlider.swift`:
 
 @code labeled-slider
 
@@ -445,7 +445,7 @@ KRASKA_RECORD_GOLDEN=1 swift test --package-path KraskaEngine --filter dabsMatch
 - **Ползунки размера и жёсткости серые.** Выбран карандаш — переключитесь на кисть.
 - **Панели настроек нет.** Её закрыли — нажмите кнопку «Настройки» на панели инструментов. Если кнопка не помогает, проверьте, что `.inspector` получает привязку `$showsSettings`, а кнопка меняет то же самое `showsSettings`.
 - **Окно не сжимается уже примерно 800 точек.** Так и должно быть при открытой панели: холст не уже 480 точек, панель — не уже 300–320. Закройте панель, и окно можно будет сжать сильнее.
-- **`Cannot find 'Tool' in scope`.** Файл `Tool.swift` создан не в папке `Kraska` приложения, а, например, в пакете движка.
+- **`Cannot find 'Tool' in scope`.** Файл `Tool.swift` создан не в папке `Paint` приложения, а, например, в пакете движка.
 
 ## Итоги
 

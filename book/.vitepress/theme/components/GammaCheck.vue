@@ -6,7 +6,7 @@
 // Seen from a distance, the checker emits half the light of white: the code-0.735 patch matches
 // it, the code-0.5 patch is clearly darker.
 // Below: a red→green gradient mixed in sRGB codes and mixed in linear light.
-// decode/encode mirror SRGB.swift of chapter 9 (code/ch09/KraskaEngine/Sources/RasterPlatform).
+// decode/encode mirror SRGB.swift of chapter 9 (code/ch09/PaintEngine/Sources/RasterPlatform).
 import { onBeforeUnmount, onMounted } from 'vue'
 
 const decode = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4))

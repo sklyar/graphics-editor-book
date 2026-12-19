@@ -7,8 +7,8 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 ch="$1"; script="$2"; shift 2
 work="$root/build/harness-$ch"
 rm -rf "$work/Sources"; mkdir -p "$work/Sources/Harness"
-for f in "$root/code/$ch/Kraska/"*.swift; do
-  case "$(basename "$f")" in KraskaApp.swift) ;; *) ln -s "$f" "$work/Sources/Harness/" ;; esac
+for f in "$root/code/$ch/Paint/"*.swift; do
+  case "$(basename "$f")" in PaintApp.swift) ;; *) ln -s "$f" "$work/Sources/Harness/" ;; esac
 done
 cp "$script" "$work/Sources/Harness/main.swift"
 cat > "$work/Package.swift" <<PKG
@@ -16,9 +16,9 @@ cat > "$work/Package.swift" <<PKG
 import PackageDescription
 import Foundation
 let package = Package(name: "Harness", platforms: [.macOS(.v26)],
-  dependencies: [.package(path: "$root/code/$ch/KraskaEngine")],
+  dependencies: [.package(path: "$root/code/$ch/PaintEngine")],
   targets: [.executableTarget(name: "Harness",
-    dependencies: [.product(name: "Raster", package: "KraskaEngine")] + (FileManager.default.fileExists(atPath: "$root/code/$ch/KraskaEngine/Sources/RasterPlatform") ? [.product(name: "RasterPlatform", package: "KraskaEngine")] : []),
+    dependencies: [.product(name: "Raster", package: "PaintEngine")] + (FileManager.default.fileExists(atPath: "$root/code/$ch/PaintEngine/Sources/RasterPlatform") ? [.product(name: "RasterPlatform", package: "PaintEngine")] : []),
     swiftSettings: [.defaultIsolation(MainActor.self)])])
 PKG
 # A failed build must stop the script, not run an old binary.

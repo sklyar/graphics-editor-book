@@ -1,12 +1,12 @@
 /* Typography: serif text for long reading, monospace for code. */
 :root {
   --vp-font-family-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
-  --kraska-text-font: 'Literata', Georgia, serif;
+  --paint-text-font: 'Literata', Georgia, serif;
   --vp-layout-max-width: 1440px;
 }
 
 .vp-doc {
-  font-family: var(--kraska-text-font);
+  font-family: var(--paint-text-font);
   font-size: 17px;
   line-height: 1.7;
   hyphens: auto;

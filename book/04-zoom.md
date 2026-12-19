@@ -160,7 +160,7 @@ $$
 Запустите тесты из папки проекта:
 
 ```sh
-swift test --package-path KraskaEngine
+swift test --package-path PaintEngine
 ```
 
 ```text

@@ -397,7 +397,7 @@ Editor(...)`, каждое пересоздание `ContentView` создава
 следить за состоянием (текущий цвет, инструмент), мы научим SwiftUI наблюдать за нужными полями —
 и только за ними.
 
-`KraskaApp.swift` и `Bitmap+CGImage.swift` не меняются.
+`PaintApp.swift` и `Bitmap+CGImage.swift` не меняются.
 
 ### Запустите
 

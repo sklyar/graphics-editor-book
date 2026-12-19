@@ -1,5 +1,5 @@
 // Line rasterization for the book's widgets. Must give exactly the same pixels as
-// code/ch03/KraskaEngine/Sources/Raster/Line.swift (checked by tools/harness/ch03-lines-crosscheck/run.sh).
+// code/ch03/PaintEngine/Sources/Raster/Line.swift (checked by tools/harness/ch03-lines-crosscheck/run.sh).
 
 const f = Math.fround
 

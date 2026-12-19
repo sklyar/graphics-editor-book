@@ -313,9 +313,9 @@ let (x, y) = p        // сразу две константы
 
 В SwiftPM тесты живут в отдельном target типа `testTarget`. По соглашению его код лежит в папке `Tests/<имя target>`. Добавьте его в `Package.swift`:
 
-@code KraskaEngine/Package.swift
+@code PaintEngine/Package.swift
 
-Создайте папку `KraskaEngine/Tests/RasterTests`. Новых файлов в ней будет два.
+Создайте папку `PaintEngine/Tests/RasterTests`. Новых файлов в ней будет два.
 
 Тесты пишем на **Swift Testing** — библиотеке тестирования, которая входит в состав Swift 6. Подключать её как зависимость не нужно.
 
@@ -370,10 +370,10 @@ let (x, y) = p        // сразу две константы
 
 ### Запуск
 
-Откройте Терминал, перейдите в папку своего проекта (ту, где лежат `Kraska.xcodeproj` и `KraskaEngine`) и выполните:
+Откройте Терминал, перейдите в папку своего проекта (ту, где лежат `Paint.xcodeproj` и `PaintEngine`) и выполните:
 
 ```sh
-swift test --package-path KraskaEngine
+swift test --package-path PaintEngine
 ```
 
 Первый запуск соберёт пакет и займёт несколько секунд. В конце вы увидите примерно такой отчёт (порядок строк может отличаться — тесты идут параллельно):
@@ -395,7 +395,7 @@ swift test --package-path KraskaEngine
 
 Выше отчёта Swift Testing может появиться пустой отчёт XCTest («Executed 0 tests») — это старая библиотека тестов, у нас в ней тестов нет.
 
-В Xcode тесты пакета тоже можно запускать: откройте `KraskaEngine/Package.swift` через `File › Open…` и выберите `Product › Test` (⌘U). Но команда в Терминале надёжнее и не зависит от версии Xcode.
+В Xcode тесты пакета тоже можно запускать: откройте `PaintEngine/Package.swift` через `File › Open…` и выберите `Product › Test` (⌘U). Но команда в Терминале надёжнее и не зависит от версии Xcode.
 
 ### Сломайте и посмотрите
 

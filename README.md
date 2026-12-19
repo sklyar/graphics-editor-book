@@ -1,36 +1,57 @@
-# Краска: компьютерная графика на практике
+# Paint: Computer Graphics in Practice
 
-Проектная книга о компьютерной графике. По ходу книги вы с нуля пишете растровый графический
-редактор для macOS на Swift — от первого пикселя в окне до слоёв, выделения, фильтров и
-шейдеров на Metal.
+A project-based book about computer graphics. Chapter by chapter, you write a raster graphics
+editor for macOS in Swift: from the first pixel in a window to layers, selection, filters, and
+Metal shaders.
 
-## Как читать
+> **Work in progress.** The book is not finished yet. It is written in Russian first; an English
+> version will come later.
+
+## Progress
+
+10 of 30 chapters are written and reviewed: the introduction and chapters 1–9.
+
+| Part | Chapters | Status |
+|---|---|---|
+| Introduction | 0 | written, reviewed |
+| I. Pixels | 1–5 | written, reviewed |
+| II. Color and Brush | 6–11 | 6–9 written and reviewed, 10–11 planned |
+| III. Shapes and Fill | 12–15 | planned |
+| IV. Document | 16–19 | planned |
+| V. Selection and Transforms | 20–23 | planned |
+| VI. Text and Filters | 24–26 | planned |
+| VII. GPU | 27–29 | planned |
+
+The full table of contents and the current status of each chapter are in
+[docs/roadmap.md](docs/roadmap.md) (in Russian).
+
+## How to read
 
 ```sh
 npm install
 npm run dev
 ```
 
-Откройте http://localhost:5173.
+Open http://localhost:5173.
 
-Требования к машине: Mac на Apple Silicon, macOS 26 или новее, Xcode 27, Node.js 20+.
+Requirements: a Mac with Apple Silicon, macOS 26 or later, Xcode 27, Node.js 20 or later.
 
-## Что в репозитории
+## Repository layout
 
-| Папка | Содержимое |
+| Folder | Contents |
 |---|---|
-| `book/` | Текст книги (Markdown, VitePress) |
-| `code/chNN/` | Эталонный код на конец главы NN. Каждый снимок собирается и тестируется отдельно |
-| `docs/` | Концепция, архитектура, план, процесс работы, стиль |
-| `tools/` | Скрипты проверки и генерации |
+| `book/` | Book text (Markdown, VitePress) |
+| `code/chNN/` | Reference code at the end of chapter NN. Each snapshot builds and runs its tests on its own |
+| `docs/` | Concept, architecture, plan, workflow, style guide |
+| `tools/` | Check and generation scripts |
 
-Свой редактор пишите в отдельной папке, вне этого репозитория. Снимки `code/chNN/` нужны, чтобы
-сравнить ваш код с эталоном, если что-то не работает.
+Write your own editor in a separate folder, outside this repository. Use the `code/chNN/`
+snapshots to compare your code with the reference when something does not work.
 
-## Проверки
+## Checks
 
 ```sh
-make check        # книга согласована с кодом, все снимки собираются и проходят тесты, сайт собирается
-make test CH=03   # тесты движка главы 3
-make app CH=03    # сборка приложения главы 3
+make check        # book matches the code, all snapshots build and pass tests, the site builds
+make test CH=03   # engine tests for chapter 3
+make app CH=03    # build the app for chapter 3
 ```

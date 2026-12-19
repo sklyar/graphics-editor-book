@@ -56,7 +56,7 @@ function sidebar(): DefaultTheme.SidebarItem[] {
 
 export default defineConfig({
   lang: 'ru-RU',
-  title: 'Краска',
+  title: 'Paint',
   description: 'Компьютерная графика на практике: пишем растровый редактор для macOS на Swift',
   cleanUrls: true,
   lastUpdated: false,

@@ -3,15 +3,15 @@
 const boxes = [
   {
     x: 10,
-    title: 'Пакет KraskaEngine',
+    title: 'Пакет PaintEngine',
     subtitle: 'модуль Raster',
     items: ['RGBA', 'Bitmap', 'quantize()', 'rgba8()'],
   },
   {
     x: 250,
-    title: 'Приложение Kraska',
+    title: 'Приложение Paint',
     subtitle: 'SwiftUI + Core Graphics',
-    items: ['makeGradient()', 'makeCGImage()', 'ContentView', 'KraskaApp'],
+    items: ['makeGradient()', 'makeCGImage()', 'ContentView', 'PaintApp'],
   },
 ]
 </script>

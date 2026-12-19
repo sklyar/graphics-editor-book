@@ -9,7 +9,7 @@ let hosting = NSHostingController(rootView: ContentView(editor: editor))
 hosting.sceneBridgingOptions = [.toolbars, .title]
 let window = NSWindow(contentViewController: hosting)
 window.styleMask = [.titled, .closable, .resizable, .miniaturizable]
-window.title = "Краска"
+window.title = "Paint"
 window.makeKeyAndOrderFront(nil)
 func spin() { RunLoop.main.run(until: Date().addingTimeInterval(0.5)) }
 for width in [1000.0, 800, 480] {

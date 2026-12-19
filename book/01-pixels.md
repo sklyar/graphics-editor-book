@@ -50,9 +50,9 @@ code: ch01
 
 Проект будет состоять из двух частей:
 
-- **приложение** `Kraska` — окно, меню, обработка мыши, вывод на экран. Это код, который знает
+- **приложение** `Paint` — окно, меню, обработка мыши, вывод на экран. Это код, который знает
   о macOS;
-- **пакет** `KraskaEngine` с модулем `Raster` — графический движок: цвета, изображения,
+- **пакет** `PaintEngine` с модулем `Raster` — графический движок: цвета, изображения,
   алгоритмы. Этот код ничего не знает ни об окнах, ни о macOS.
 
 Зачем делить? Движок без окон можно тестировать, не запуская приложение, — тесты появятся уже в
@@ -64,13 +64,13 @@ code: ch01
 В конце главы структура папок будет такой:
 
 ```
-Kraska/
-├── Kraska.xcodeproj
-├── Kraska/                  приложение
-│   ├── KraskaApp.swift
+Paint/
+├── Paint.xcodeproj
+├── Paint/                   приложение
+│   ├── PaintApp.swift
 │   ├── ContentView.swift
 │   └── Bitmap+CGImage.swift
-└── KraskaEngine/            пакет движка
+└── PaintEngine/             пакет движка
     ├── Package.swift
     └── Sources/
         └── Raster/
@@ -86,13 +86,13 @@ Kraska/
 
 1. Запустите Xcode и выберите `File › New › Project…`.
 2. Вверху выберите платформу `macOS`, шаблон `App`, нажмите `Next`.
-3. Заполните поля: `Product Name` — `Kraska`, `Interface` — `SwiftUI`, `Language` — `Swift`.
+3. Заполните поля: `Product Name` — `Paint`, `Interface` — `SwiftUI`, `Language` — `Swift`.
    Поле `Testing System`, если оно есть, оставьте `None`: тесты будут жить в пакете движка.
    `Organization Identifier` — любой, например `com.example`. В поле `Team` можно оставить
    `None`: для запуска на своём Mac подпись разработчика не нужна. Если есть поле `Storage`,
    оставьте `None`.
-4. Выберите папку для проекта — вне репозитория книги. Xcode создаст в ней папку `Kraska`, а в
-   ней — файл `Kraska.xcodeproj` и папку `Kraska` с исходниками. Галочку `Create Git
+4. Выберите папку для проекта — вне репозитория книги. Xcode создаст в ней папку `Paint`, а в
+   ней — файл `Paint.xcodeproj` и папку `Paint` с исходниками. Галочку `Create Git
    repository` можно оставить: git нам пригодится.
 
 Шаблон уже готов к запуску. Нажмите ⌘R: появится окно с глобусом и надписью «Hello, world!».
@@ -100,8 +100,8 @@ Kraska/
 Теперь одна настройка. Шаблон включает старый режим языка, Swift 5. Мы будем писать на Swift 6:
 он строже и находит гонки данных между потоками ещё при компиляции.
 
-1. В навигаторе слева нажмите на проект `Kraska` (самая верхняя строка), справа выберите
-   target `Kraska` и вкладку `Build Settings`.
+1. В навигаторе слева нажмите на проект `Paint` (самая верхняя строка), справа выберите
+   target `Paint` и вкладку `Build Settings`.
 2. Над списком настроек переключите фильтр на `All` (а не `Basic`), иначе часть настроек не
    видна.
 3. В поле поиска наберите `Swift Language Version` и выберите `Swift 6`.
@@ -112,23 +112,23 @@ Isolation` со значением `MainActor` значит, что код пр�
 новых правил для асинхронного кода. Они понадобятся, когда в редакторе появится фоновая работа.
 
 ::: platform Как добавлять файлы в приложение
-Папка `Kraska` с исходниками приложения в новых версиях Xcode — синхронизируемая: Xcode сам
+Папка `Paint` с исходниками приложения в новых версиях Xcode — синхронизируемая: Xcode сам
 подхватывает все файлы, которые в ней лежат. Новый файл можно создать в Xcode (правый клик по
 папке в навигаторе › `New File from Template…` › `Swift File`) или в любом другом редакторе —
 он появится в проекте сам. Если Xcode при создании файла показывает список target, отметьте
-галочкой `Kraska`. Это касается только папки приложения: файлы пакета движка Xcode к target
+галочкой `Paint`. Это касается только папки приложения: файлы пакета движка Xcode к target
 приложения не добавляет, их находит сам пакет.
 :::
 
 ### Пакет движка
 
 Пакет — это папка с файлом `Package.swift`, который описывает, из чего пакет состоит. Создадим
-его рядом с `Kraska.xcodeproj`. Откройте Терминал, перейдите в папку проекта (ту, где лежит
-`Kraska.xcodeproj`) и выполните:
+его рядом с `Paint.xcodeproj`. Откройте Терминал, перейдите в папку проекта (ту, где лежит
+`Paint.xcodeproj`) и выполните:
 
 ```sh
-mkdir -p KraskaEngine/Sources/Raster
-touch KraskaEngine/Package.swift KraskaEngine/Sources/Raster/RGBA.swift
+mkdir -p PaintEngine/Sources/Raster
+touch PaintEngine/Package.swift PaintEngine/Sources/Raster/RGBA.swift
 ```
 
 Пустой файл `RGBA.swift` нужен сразу: Swift Package Manager считает ошибкой модуль без единого
@@ -136,7 +136,7 @@ touch KraskaEngine/Package.swift KraskaEngine/Sources/Raster/RGBA.swift
 перепишите в него этот текст. TextEdit лучше не использовать: он заменяет прямые кавычки на
 типографские, и файл перестанет компилироваться.
 
-@code KraskaEngine/Package.swift
+@code PaintEngine/Package.swift
 
 Первая строка только выглядит комментарием. `swift-tools-version` сообщает Swift Package
 Manager, по правилам какой версии читать файл, поэтому она обязательна и стоит первой. Версия
@@ -190,24 +190,24 @@ MacBook Pro с процессором M1 Pro: циклы смешивания ц
 ### Подключаем пакет к приложению
 
 1. В Xcode выберите `File › Add Package Dependencies…`.
-2. В открывшемся окне нажмите `Add Local…` внизу слева и выберите папку `KraskaEngine`.
-3. Xcode спросит, к какому target добавить библиотеку. Выберите `Raster` и target `Kraska`,
+2. В открывшемся окне нажмите `Add Local…` внизу слева и выберите папку `PaintEngine`.
+3. Xcode спросит, к какому target добавить библиотеку. Выберите `Raster` и target `Paint`,
    нажмите `Add Package`.
 
 Пакет появится в навигаторе слева. Теперь файлы движка можно редактировать прямо в Xcode.
 
 Если пункты меню в вашей версии Xcode называются иначе, тот же результат можно получить
-вручную. Перетащите папку `KraskaEngine` из Finder в навигатор проекта — в самый корень, на
-строку проекта `Kraska`, а не внутрь папки `Kraska` с исходниками. Затем откройте
-настройки target `Kraska`, вкладку `General`, раздел `Frameworks, Libraries, and Embedded
+вручную. Перетащите папку `PaintEngine` из Finder в навигатор проекта — в самый корень, на
+строку проекта `Paint`, а не внутрь папки `Paint` с исходниками. Затем откройте
+настройки target `Paint`, вкладку `General`, раздел `Frameworks, Libraries, and Embedded
 Content`, нажмите `+` и выберите `Raster`.
 
 Проверим, что приложение видит движок. Откройте `ContentView.swift`, который создал шаблон,
 добавьте в самое начало строку `import Raster` и соберите проект (⌘B). Сборка должна пройти без
 ошибок, хотя в модуле пока только пустой файл. Если Xcode пишет `No such module 'Raster'`, пакет
-не подключён к target `Kraska`: проверьте раздел `Frameworks, Libraries, and Embedded Content`.
+не подключён к target `Paint`: проверьте раздел `Frameworks, Libraries, and Embedded Content`.
 Если сборка жалуется, что у target `Raster` нет исходников, файлы лежат не в
-`KraskaEngine/Sources/Raster`: имя папки должно совпадать с именем target.
+`PaintEngine/Sources/Raster`: имя папки должно совпадать с именем target.
 
 ## Цвет из четырёх чисел
 
@@ -270,7 +270,7 @@ Content`, нажмите `+` и выберите `Raster`.
 :::
 
 Запишем цвет в код. Откройте пустой `RGBA.swift` — в навигаторе Xcode он лежит в
-`KraskaEngine › Sources › Raster`:
+`PaintEngine › Sources › Raster`:
 
 @code rgba
 
@@ -588,7 +588,7 @@ result would be greater than UInt8.max`; с `-O` остановится молч
 Graphics. Это неизменяемое изображение, и его умеет показывать SwiftUI.
 
 Этот код зависит от Core Graphics, поэтому он живёт в приложении, а не в движке. Создайте в
-папке приложения `Kraska` файл `Bitmap+CGImage.swift`. Имя в форме `Тип+Что.swift` — обычное
+папке приложения `Paint` файл `Bitmap+CGImage.swift`. Имя в форме `Тип+Что.swift` — обычное
 соглашение для файлов с расширениями:
 
 @code cgimage
@@ -707,13 +707,13 @@ guard let provider = CGDataProvider(data: data) else {
 Движок есть, перевод в `CGImage` есть. Показать картинку в окне поручим SwiftUI: на нём шаблон
 Xcode уже построил окно с «Hello, world!».
 
-Откройте `KraskaApp.swift`. От шаблона он отличается одной строкой,
+Откройте `PaintApp.swift`. От шаблона он отличается одной строкой,
 `.windowResizability(.contentSize)`:
 
 @code app заменить содержимое
 
 Это точка входа в приложение. `@main` отмечает тип, с которого начинается программа, — как
-функция `main` в пакете `main` в Go. `KraskaApp` — структура, соответствующая протоколу `App`.
+функция `main` в пакете `main` в Go. `PaintApp` — структура, соответствующая протоколу `App`.
 От неё требуется одно свойство: `body`, описание сцен приложения. `WindowGroup` — сцена из окон:
 при запуске открывается одно окно с содержимым `ContentView()`, а через `File › New Window`
 можно открыть ещё. `.windowResizability(.contentSize)` подгоняет окно под размер содержимого.

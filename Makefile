@@ -17,15 +17,15 @@ check-widgets:
 
 test:
 	@test -n "$(CH)" || (echo "usage: make test CH=03" && exit 1)
-	@if [ -d code/ch$(CH)/KraskaEngine/Tests ]; then \
-		swift test --package-path code/ch$(CH)/KraskaEngine; \
+	@if [ -d code/ch$(CH)/PaintEngine/Tests ]; then \
+		swift test --package-path code/ch$(CH)/PaintEngine; \
 	else \
-		swift build --package-path code/ch$(CH)/KraskaEngine; \
+		swift build --package-path code/ch$(CH)/PaintEngine; \
 	fi
 
 app:
 	@test -n "$(CH)" || (echo "usage: make app CH=03" && exit 1)
-	xcodebuild -quiet -project code/ch$(CH)/Kraska.xcodeproj -scheme Kraska -configuration Debug \
+	xcodebuild -quiet -project code/ch$(CH)/Paint.xcodeproj -scheme Paint -configuration Debug \
 		-derivedDataPath build/ch$(CH) build
 
 test-all:
@@ -41,7 +41,7 @@ app-all:
 	done
 
 site:
-	KRASKA_STRICT=1 npx vitepress build book
+	PAINT_STRICT=1 npx vitepress build book
 
 dev:
 	npx vitepress dev book

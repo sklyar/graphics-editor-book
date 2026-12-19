@@ -116,4 +116,4 @@
 | copy-on-write | copy-on-write | не переводим |
 | точка (единица экрана) | point | только point; пиксель изображения или экрана «точкой» не называем |
 | экранный пиксель | backing pixel, device pixel | |
-| target | target | не переводим и не склоняем, как в интерфейсе Xcode: «target `Kraska`», «список target» |
+| target | target | не переводим и не склоняем, как в интерфейсе Xcode: «target `Paint`», «список target» |

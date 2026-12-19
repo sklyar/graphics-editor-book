@@ -121,7 +121,7 @@ are y-up.
 - `swift test --package-path Engine` with Swift Testing [verified]; CoreText and ImageIO work
   headless.
 - `screencapture -l` fails without Screen Recording permission [verified]. Use a Debug-only hook:
-  `KRASKA_SNAPSHOT=1` → `bitmapImageRepForCachingDisplay` + `cacheDisplay(in:to:)` → PNG, then quit
+  `PAINT_SNAPSHOT=1` → `bitmapImageRepForCachingDisplay` + `cacheDisplay(in:to:)` → PNG, then quit
   [verified works for a layer-backed view]. `ImageRenderer` does not render NSViewRepresentable.
 
 ## Swift concepts in project order (Go analogies)
