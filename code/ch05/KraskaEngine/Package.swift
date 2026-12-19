@@ -23,7 +23,9 @@ let package = Package(
         ),
         .testTarget(
             name: "RasterTests",
-            dependencies: ["Raster", "RasterPlatform"]
+            dependencies: ["Raster", "RasterPlatform"],
+            // Эталонные картинки тесты читают прямо из исходников, это не ресурсы пакета.
+            exclude: ["Golden"]
         ),
     ]
 )
